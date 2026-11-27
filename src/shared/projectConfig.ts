@@ -15,3 +15,5 @@ export function getScoreboardUrl(page: number): string {
 }
 
 export const ENABLE_LOG = true;
+
+export const DEFAULT_TICK_RATE = 800;
