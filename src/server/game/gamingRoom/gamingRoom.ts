@@ -1,9 +1,8 @@
 import {IGamingRoom, PlayerState} from "@server/game/gamingRoom/gamingRoom.types.ts";
 import {RTID} from "@server/socket/socket.types.ts";
-import {clearInterval} from "node:timers";
 import {ServerToClientEvents} from "@shared/socketEvents.ts";
-import {DEFAULT_TICK_RATE} from "@shared/projectConfig.ts";
 import {SocketBroadcaster} from "@server/game/gamingRoom/socketBroadcaster.ts";
+import {DEFAULT_TICK_RATE} from "@shared/projectConfig.ts";
 
 const MIN_PLAYERS_TO_START = 1;
 
@@ -86,7 +85,6 @@ export class GamingRoom implements IGamingRoom {
         this.#broadcaster.emitCustomDataToEachPlayers(this.#allPlayers, 'new-player-join', this.#newPlayerJoinDataBuilder);
     }
 
-    // TODO gérer le déplacement des joueurs entre les différents buckets lorsqu'une partie démarre
     start(): void {
         if (this.#tickInterval) {
             return;
@@ -95,6 +93,7 @@ export class GamingRoom implements IGamingRoom {
         this.#tickInterval = setInterval(() => {
             this.#tick();
         }, DEFAULT_TICK_RATE);
+        this.#moveAllPlayersInPlayingBucket();
     }
 
     stop(): void {
@@ -104,6 +103,7 @@ export class GamingRoom implements IGamingRoom {
 
         clearInterval(this.#tickInterval);
         this.#tickInterval = null;
+        this.#moveAllPlayersInWaitingBucket();
     }
 
     // TODO ces fonctions de mouvements pourraient être déplacées dans une classe qui gère la partie/le board
@@ -216,5 +216,17 @@ export class GamingRoom implements IGamingRoom {
      */
     #isPlaying(id: RTID): boolean {
         return this.#buckets.get('playing')?.has(id) ?? false;
+    }
+
+    #moveAllPlayersInPlayingBucket(): void {
+        for (const id of this.#buckets.get('waiting') ?? []) {
+            this.#setState(id, 'playing');
+        }
+    }
+
+    #moveAllPlayersInWaitingBucket(): void {
+        for (const id of this.#buckets.get('playing') ?? []) {
+            this.#setState(id, 'waiting');
+        }
     }
 }
