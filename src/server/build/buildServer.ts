@@ -1,4 +1,4 @@
-import fastify, {FastifyInstance} from "fastify";
+import fastify from "fastify";
 import fastifyStatic from '@fastify/static'
 import {Server} from 'socket.io';
 import {RTServer} from "@server/socket/socket.types.ts";
@@ -13,14 +13,12 @@ import {scoreboardController} from "@server/scoreboard/scoreboard.controller.ts"
  *
  * @param options Server options.
  */
-export async function buildServer(options: { enableLogger?: boolean }): Promise<FastifyInstance> {
-    const server: FastifyInstance = fastify({
-        logger: options?.enableLogger ?? {
-            transport: {
-                target: 'pino-pretty'
-            }
-        }
+export async function buildServer(options: { enableLogger: boolean }) {
+    const server = fastify({
+        loggerInstance: logger
     });
+
+    logger.level = options.enableLogger ? 'info' : 'silent';
 
     server.addHook('onRequest', async (request, reply) => {
         if (request.method === 'GET') {
@@ -62,11 +60,13 @@ export async function buildServer(options: { enableLogger?: boolean }): Promise<
             roomID: socket.data.roomID,
             playerName: socket.data.playerName
         });
+        logger.info(`User ${playerName} connected.`);
 
         registerAllHandlers(io, socket);
 
         socket.on('disconnect', (reason) => {
             socket.data.log.info(`User ${socket.id} disconnected from room. Reason: ${reason}`);
+            logger.info(`User ${playerName} disconnected. Reason: ${reason}`);
         });
     });
 
