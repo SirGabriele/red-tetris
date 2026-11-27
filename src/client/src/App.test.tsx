@@ -3,7 +3,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 
 import App from '@client/src/App.tsx'
 import {SCOREBOARD_PAGE_SIZE} from '@shared/http/dto/scoreboard.dto.ts'
-import {ROUTES} from "@shared/utils/routesUtils.ts";
+import {ROUTES} from "@client/src/routes.ts";
 
 beforeEach(() => {
     cleanup()

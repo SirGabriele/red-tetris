@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {PLAYER_NAME_PATTERN_REGEXP, ROOM_ID_PATTERN_REGEXP} from "@shared/utils/regex.utils.ts";
+import {PLAYER_NAME_PATTERN_REGEXP, ROOM_ID_PATTERN_REGEXP} from "@shared/utils/regexPatterns.ts";
 import FormButton from "@client/src/pages/game/components/FormButton.tsx";
 import PlayerNameFormField from "@client/src/pages/game/components/PlayerNameFormField.tsx";
 import RoomIDFormField from "@client/src/pages/game/components/RoomIDFormField.tsx";
