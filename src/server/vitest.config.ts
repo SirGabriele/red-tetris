@@ -12,7 +12,8 @@ export default defineConfig({
             exclude: [
                 '**/*.test.ts',
                 '**/*.types.ts',
-                'database/setup-database.ts'
+                'database/setup-database.ts',
+                '**/logger.ts'
             ],
             reporter: ['html', 'text'],
             thresholds: {

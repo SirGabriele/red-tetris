@@ -66,7 +66,7 @@ export async function buildServer(options: { enableLogger: boolean }) {
 
         socket.join(roomID);
 
-        logger.info(`User ${playerName} connected.`);
+        logger.info(`Player (${playerName} - ${socket.id}) connected.`);
 
         // Get existing GamingRoom or create a new one with this socket as host
         let gamingRoom = gamingRooms.get(roomID);
@@ -83,7 +83,7 @@ export async function buildServer(options: { enableLogger: boolean }) {
         registerAllHandlers(socket, gamingRoom);
 
         socket.on('disconnect', (reason) => {
-            logger.info(`User ${playerName} disconnected. Reason: ${reason}`);
+            logger.info(`Player (${playerName} - ${socket.id}) disconnected. Reason : ${reason}`);
 
             gamingRoom.leave(socket.id);
 
