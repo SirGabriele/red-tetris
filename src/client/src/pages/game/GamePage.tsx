@@ -21,7 +21,7 @@ export default function GamePage() {
     return (
         <div className="flex flex-1">
             {isConnected
-                ? <GameComponent />
+                ? <GameComponent/>
                 : <RegisterForm onSubmit={submit}/>}
         </div>
     )

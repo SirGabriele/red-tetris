@@ -22,9 +22,7 @@ vi.mock('@fastify/static', async (importOriginal) => {
     return { default: serveFixture };
 });
 
-vi.mock('@server/socket/registerAllHandlers.ts', () => ({
-    registerAllHandlers: vi.fn(),
-}));
+vi.mock('@server/socket/registerAllHandlers.ts');
 
 describe('buildServer', () => {
     let server: Awaited<ReturnType<typeof buildServer>>;
