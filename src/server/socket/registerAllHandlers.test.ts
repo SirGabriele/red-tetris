@@ -1,53 +1,40 @@
-import {beforeEach, describe, expect, vi, it} from "vitest";
-import {RTServer, RTSocket} from "@server/socket/socket.types.ts";
+import {beforeEach, describe, expect, it, vi} from "vitest";
+import {RTSocket} from "@server/socket/socket.types.ts";
 import {registerAllHandlers} from "@server/socket/registerAllHandlers.ts";
-import {registerJoinRoomHandler} from "@server/socket/handlers/registerJoinRoomHandler.ts";
-import {registerMoveLeftHandler} from "@server/socket/handlers/registerMoveLeftHandler.ts";
-import {registerRotateHandler} from "@server/socket/handlers/registerRotateHandler.ts";
-import {registerMoveRightHandler} from "@server/socket/handlers/registerMoveRightHandler.ts";
-import {registerDropSoftHandler} from "@server/socket/handlers/registerDropSoftHandler.ts";
+import {moveLeftHandler} from "@server/socket/handlers/moveLeftHandler.ts";
+import {moveRightHandler} from "@server/socket/handlers/moveRightHandler.ts";
+import {rotateHandler} from "@server/socket/handlers/rotateHandler.ts";
+import {dropSoftHandler} from "@server/socket/handlers/dropSoftHandler.ts";
+import {dropHardHandler} from "@server/socket/handlers/dropHardHandler.ts";
+import {GamingRoom} from "@server/game/gamingRoom/gamingRoom.ts";
+import {SocketBroadcaster} from "@server/game/gamingRoom/socketBroadcaster.ts";
+import {mock, mockReset} from "vitest-mock-extended";
 
-vi.mock('@server/socket/handlers/registerJoinRoomHandler.ts', () => ({
-    registerJoinRoomHandler: vi.fn(),
-}));
-
-vi.mock('@server/socket/handlers/registerMoveLeftHandler.ts', () => ({
-    registerMoveLeftHandler: vi.fn(),
-}));
-
-vi.mock('@server/socket/handlers/registerRotateHandler.ts', () => ({
-    registerRotateHandler: vi.fn(),
-}));
-
-vi.mock('@server/socket/handlers/registerMoveRightHandler.ts', () => ({
-    registerMoveRightHandler: vi.fn(),
-}));
-
-vi.mock('@server/socket/handlers/registerDropSoftHandler.ts', () => ({
-    registerDropSoftHandler: vi.fn(),
-}));
+vi.mock('@server/socket/handlers/moveLeftHandler.ts');
+vi.mock('@server/socket/handlers/moveRightHandler.ts');
+vi.mock('@server/socket/handlers/rotateHandler.ts');
+vi.mock('@server/socket/handlers/dropSoftHandler.ts');
+vi.mock('@server/socket/handlers/dropHardHandler.ts');
 
 describe('registerAllHandlers', () => {
-    let mockIO:RTServer;
-    let mockSocket: RTSocket;
+    let mockSocket = mock<RTSocket>();
+    let mockRoom = mock<GamingRoom>();
+    let mockBroadcaster = mock<SocketBroadcaster>();
 
     beforeEach(() => {
         vi.clearAllMocks();
-
-        mockIO = {} as RTServer;
-        mockSocket = {
-            id: 'socket-id',
-            on: vi.fn()
-        } as unknown as RTSocket;
-    })
+        mockReset(mockSocket);
+        mockReset(mockRoom);
+        mockReset(mockBroadcaster);
+    });
 
     it('should invoke all registered event handlers with correct arguments', () => {
-        registerAllHandlers(mockIO, mockSocket);
+        registerAllHandlers(mockSocket, mockRoom);
 
-        expect(registerJoinRoomHandler).toHaveBeenCalledWith(mockSocket);
-        expect(registerMoveLeftHandler).toHaveBeenCalledWith(mockIO, mockSocket);
-        expect(registerRotateHandler).toHaveBeenCalledWith(mockIO, mockSocket);
-        expect(registerMoveRightHandler).toHaveBeenCalledWith(mockIO, mockSocket);
-        expect(registerDropSoftHandler).toHaveBeenCalledWith(mockIO, mockSocket);
+        expect(moveLeftHandler).toHaveBeenCalledWith(mockSocket, mockRoom);
+        expect(moveRightHandler).toHaveBeenCalledWith(mockSocket, mockRoom);
+        expect(rotateHandler).toHaveBeenCalledWith(mockSocket, mockRoom);
+        expect(dropSoftHandler).toHaveBeenCalledWith(mockSocket, mockRoom);
+        expect(dropHardHandler).toHaveBeenCalledWith(mockSocket, mockRoom);
     });
 });
