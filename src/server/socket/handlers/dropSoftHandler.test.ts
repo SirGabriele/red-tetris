@@ -7,7 +7,7 @@ import EventEmitter from "node:events";
 import {ClientToServerEventsKeys} from "@shared/socketEvents.ts";
 
 describe('softHardHandler', () => {
-    const PLAYER_ID:RTID = 'player-1';
+    const PLAYER_ID: RTID = 'player-1';
     const mockSocket = mock<RTSocket>();
     const mockRoom = mock<GamingRoom>();
     const emitter = new EventEmitter();
