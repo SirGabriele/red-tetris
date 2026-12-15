@@ -1,19 +1,17 @@
-import {RTID} from "@server/socket/socket.types.ts";
-
 export type PlayerState = 'waiting' | 'playing';
 
 export interface IGamingRoom {
-    host: RTID | null;
-    buckets: ReadonlyMap<PlayerState, ReadonlySet<RTID>>;
+    host: string | null;
+    buckets: ReadonlyMap<PlayerState, ReadonlySet<string>>;
     totalPlayers: number;
     empty: boolean;
-    join: (id: RTID) => void;
-    leave: (id: RTID) => void;
+    join: (id: string, playerName: string) => void;
+    leave: (id: string) => void;
     start: () => void;
     stop: () => void;
-    moveLeft: (id: RTID) => void;
-    moveRight: (id: RTID) => void;
-    rotate: (id: RTID) => void;
-    dropSoft: (id: RTID) => void;
-    dropHard: (id: RTID) => void;
+    moveLeft: (id: string) => void;
+    moveRight: (id: string) => void;
+    rotate: (id: string) => void;
+    dropSoft: (id: string) => void;
+    dropHard: (id: string) => void;
 }

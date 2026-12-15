@@ -1,12 +1,12 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {mock, mockReset} from 'vitest-mock-extended';
 import {SocketBroadcaster} from '@server/game/gamingRoom/socketBroadcaster.ts';
-import {RTID, RTServer} from '@server/socket/socket.types.ts';
+import {RTServer} from '@server/socket/socket.types.ts';
 
 describe('SocketBroadcaster', () => {
-    const ROOM_ID: RTID = 'room-1';
-    const PLAYER_1_ID: RTID = 'player-1';
-    const PLAYER_2_ID: RTID = 'player-2';
+    const ROOM_ID: string = 'room-1';
+    const PLAYER_1_ID: string = 'player-1';
+    const PLAYER_2_ID: string = 'player-2';
 
     const mockIo = mock<RTServer>();
     const mockBroadcastOperator = mock<ReturnType<RTServer['to']>>();
@@ -33,8 +33,8 @@ describe('SocketBroadcaster', () => {
     describe('emitCustomDataToEachPlayers', () => {
         it('should build and emit personalized data to each player in the set', () => {
             const broadcaster = new SocketBroadcaster(mockIo);
-            const players = new Set<RTID>([PLAYER_1_ID, PLAYER_2_ID]);
-            const buildCustomData = vi.fn((id: RTID) => [
+            const players = new Set<string>([PLAYER_1_ID, PLAYER_2_ID]);
+            const buildCustomData = vi.fn((id: string) => [
                 { canStartGame: id === PLAYER_1_ID },
             ] as [{ canStartGame: boolean }]);
 
