@@ -7,6 +7,8 @@ import {io, type Socket} from 'socket.io-client';
 import {registerAllHandlers} from '@server/socket/registerAllHandlers.ts';
 import {GamingRoom} from "@server/game/gamingRoom/gamingRoom.ts";
 import {logger} from "@server/logger/logger.ts";
+import { scoreboardController } from "@server/scoreboard/scoreboard.controller.ts";
+import {FRONT_URL} from "@shared/projectConfig.ts";
 
 const indexHtml = '<!doctype html><title>Red Tetris</title>';
 let staticRoot: string | undefined;
@@ -23,6 +25,10 @@ vi.mock('@fastify/static', async (importOriginal) => {
 });
 
 vi.mock('@server/socket/registerAllHandlers.ts');
+
+vi.mock('@server/scoreboard/scoreboard.controller.ts', () => ({
+    scoreboardController: vi.fn(async () => {}),
+}));
 
 describe('buildServer', () => {
     let server: Awaited<ReturnType<typeof buildServer>>;
@@ -52,6 +58,40 @@ describe('buildServer', () => {
         }
 
         vi.restoreAllMocks();
+    });
+
+    it('should register scoreboardController', () => {
+        expect(scoreboardController).toHaveBeenCalledTimes(1);
+    });
+
+    it('should set Vary header and CORS origin only when GET origin matches FRONT_URL', async () => {
+        const matchingRes = await server.inject({
+            method: 'GET',
+            url: '/game',
+            headers: { origin: FRONT_URL },
+        });
+
+        expect(matchingRes.headers['vary']).toContain('Origin');
+        expect(matchingRes.headers['access-control-allow-origin']).toBe(FRONT_URL);
+
+        const otherOriginRes = await server.inject({
+            method: 'GET',
+            url: '/game',
+            headers: { origin: 'http://evil.example.com' },
+        });
+
+        expect(otherOriginRes.headers['vary']).toContain('Origin');
+        expect(otherOriginRes.headers['access-control-allow-origin']).toBeUndefined();
+    });
+
+    it('should not set CORS headers from onRequest hook on non-GET requests', async () => {
+        const response = await server.inject({
+            method: 'POST',
+            url: '/game',
+            headers: { origin: FRONT_URL },
+        });
+
+        expect(response.headers['access-control-allow-origin']).toBeUndefined();
     });
 
     it('should serve index.html for unknown routes', async () => {
