@@ -2,8 +2,8 @@ import {useState} from "react";
 import {PLAYER_NAME_PATTERN_REGEXP, ROOM_ID_PATTERN_REGEXP} from "@shared/utils/regexPatterns.ts";
 import FormButton from "@client/src/pages/game/components/FormButton.tsx";
 import PlayerNameFormField from "@client/src/pages/game/components/PlayerNameFormField.tsx";
-import RoomIdFormField from "@client/src/pages/game/components/RoomIdFormField.tsx";
 import FormErrorsDisplay from "@client/src/pages/game/components/FormErrorsDisplay.tsx";
+import RoomIdFormField from "@client/src/pages/game/components/RoomIdFormField.tsx";
 
 export type FormError = {
     key: string;
@@ -18,7 +18,7 @@ type RegisterFormProps = {
 
 export default function RegisterForm({ onSubmit }: RegisterFormProps) {
     const [playerName, setPlayerName] = useState<string>('');
-    const [roomID, setRoomID] = useState<string>('');
+    const [roomId, setRoomId] = useState<string>('');
 
     const [errors, setErrors] = useState<FormErrors>([]);
 
@@ -32,9 +32,9 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
             });
         }
 
-        if (!!roomID.trim() && !ROOM_ID_PATTERN_REGEXP.test(roomID)) {
+        if (!!roomId.trim() && !ROOM_ID_PATTERN_REGEXP.test(roomId)) {
             newErrors.push({
-                key: roomID,
+                key: roomId,
                 message: 'must be between 1 and 9999'
             });
         }
@@ -49,7 +49,7 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
             return;
         }
 
-        onSubmit(roomID, playerName);
+        onSubmit(roomId, playerName);
     }
 
     return (
@@ -66,7 +66,7 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
                 </div>
 
                 <PlayerNameFormField setPlayerName={setPlayerName} validateForm={validateForm}/>
-                <RoomIdFormField setRoomID={setRoomID} validateForm={validateForm}/>
+                <RoomIdFormField setRoomId={setRoomId} validateForm={validateForm}/>
                 <FormErrorsDisplay errors={errors}/>
                 <FormButton/>
             </form>
