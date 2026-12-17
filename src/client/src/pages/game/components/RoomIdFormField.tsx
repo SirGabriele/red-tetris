@@ -8,13 +8,13 @@ type RoomIDFormFieldProps = {
 export default function RoomIDFormField({ setRoomID, validateForm }: RoomIDFormFieldProps) {
     return (
         <div>
-            <label htmlFor="roomID" className="mb-2 block text-sm text-(--text)">
+            <label htmlFor="roomId" className="mb-2 block text-sm text-(--text)">
                 Room&nbsp;ID
             </label>
 
             <input
-                id="roomID"
-                name="roomID"
+                id="roomId"
+                name="roomId"
                 type="number"
                 placeholder="1, 2, 3..."
                 required
