@@ -1,14 +1,14 @@
 import pino from 'pino';
 
 export const logger = pino({
-    base: { roomID: '-', playerName: '-', socketID: '-' },
+    base: { roomId: '-', playerName: '-', socketId: '-' },
     transport: {
         target: 'pino-pretty',
         options: {
             colorize: true,
             hideObject: true,
             ignore: 'pid,hostname',
-            messageFormat: '[Room {roomID}] ({playerName} | {socketID}) - {msg}',
+            messageFormat: '[Room {roomId}] ({playerName} | {socketId}) - {msg}',
         }
     },
 });

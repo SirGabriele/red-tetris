@@ -7,7 +7,7 @@ import {io, type Socket} from 'socket.io-client';
 import {registerAllHandlers} from '@server/socket/registerAllHandlers.ts';
 import {GamingRoom} from "@server/game/gamingRoom/gamingRoom.ts";
 import {logger} from "@server/logger/logger.ts";
-import { scoreboardController } from "@server/scoreboard/scoreboard.controller.ts";
+import {scoreboardController} from "@server/scoreboard/scoreboard.controller.ts";
 import {FRONT_URL} from "@shared/projectConfig.ts";
 
 const indexHtml = '<!doctype html><title>Red Tetris</title>';
@@ -155,25 +155,25 @@ describe('buildServer', () => {
     });
 
     it.each([{
-        roomID: '0',
+        roomId: '0',
         playerName: 'Jane',
         expectedMessage: 'Room ID must be between 1 and 9999',
     }, {
-        roomID: '10000',
+        roomId: '10000',
         playerName: 'Jane',
         expectedMessage: 'Room ID must be between 1 and 9999',
     }, {
-        roomID: '1',
+        roomId: '1',
         playerName: 'Jane Doe',
         expectedMessage: 'Player name must only contain letters and numbers, up to 50 characters',
     }, {
-        roomID: '1',
+        roomId: '1',
         playerName: 'A'.repeat(51),
         expectedMessage: 'Player name must only contain letters and numbers, up to 50 characters',
     }
-    ])('should reject invalid credentials: roomID=$roomID, playerName=$playerName',
-        async ({ roomID, playerName, expectedMessage }) => {
-            clientSocket = await createSocket(roomID, playerName);
+    ])('should reject invalid credentials: roomId=$roomId, playerName=$playerName',
+        async ({ roomId, playerName, expectedMessage }) => {
+            clientSocket = await createSocket(roomId, playerName);
 
             const error = await new Promise<Error>((resolve, reject) => {
                 clientSocket.once('connect', reject);
@@ -186,14 +186,14 @@ describe('buildServer', () => {
         },
     );
 
-    async function createSocket(roomID: string, playerName: string) {
+    async function createSocket(roomId: string, playerName: string) {
         await server.listen({ port: 0, host: '127.0.0.1' });
 
         const port = (server.server.address() as { port: number }).port;
 
         return io(`http://127.0.0.1:${port}`, {
             reconnection: false,
-            auth: { roomID, playerName },
+            auth: { roomId, playerName },
         });
     }
 });

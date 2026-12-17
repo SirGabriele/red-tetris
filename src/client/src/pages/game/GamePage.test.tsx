@@ -4,7 +4,7 @@ import GamePage from './GamePage';
 import {useGameSocketActions, useGameSocketConnected} from "@client/src/stores/gameSocket.store";
 
 vi.mock('@client/src/pages/game/components/RegisterForm.tsx', () => ({
-    default: ({ onSubmit }: { onSubmit: (roomID: string, playerName: string) => void }) => (
+    default: ({ onSubmit }: { onSubmit: (roomId: string, playerName: string) => void }) => (
         <button
             data-testid="mock-register-form"
             onClick={() => onSubmit('room-id', 'player-name')}
