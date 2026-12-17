@@ -1,5 +1,5 @@
 import {IGamingRoom} from "@server/game/gamingRoom/gamingRoom.types.ts";
-import {ServerToClientEvents} from "@shared/socketEvents.ts";
+import {TickPayload} from "@shared/socketEvents.ts";
 import {SocketBroadcaster} from "@server/game/gamingRoom/socketBroadcaster.ts";
 import {DEFAULT_TICK_RATE} from "@shared/projectConfig.ts";
 import {Player, PlayerState} from "@shared/types/player.type.ts";
@@ -29,6 +29,8 @@ export class GamingRoom implements IGamingRoom {
 
     #tickInterval: NodeJS.Timeout | null;
 
+    #gameState: PlayerState;
+
     constructor(host: string, roomId: string, playerName: string, broadcaster: SocketBroadcaster) {
         this.#roomId = roomId;
         this.#players = new Map();
@@ -38,6 +40,7 @@ export class GamingRoom implements IGamingRoom {
             ['playing', new Set()]
         ]);
         this.#tickInterval = null;
+        this.#gameState = 'waiting';
 
         this.join(host, playerName);
     }
@@ -74,7 +77,7 @@ export class GamingRoom implements IGamingRoom {
             state: waitingState
         });
 
-        this.#broadcaster.emitCustomDataToEachPlayers(this.#players.keys(), 'roster-update', this.#rosterUpdateDataBuilder);
+        this.#broadcastRosterUpdate();
 
         // TODO gérer les % 2 pour laisser l'host savoir qu'il peut lancer une partie
     }
@@ -84,7 +87,7 @@ export class GamingRoom implements IGamingRoom {
 
         this.#unregisterFromBuckets(id);
 
-        this.#broadcaster.emitCustomDataToEachPlayers(this.#players.keys(), 'roster-update', this.#rosterUpdateDataBuilder);
+        this.#broadcastRosterUpdate();
     }
 
     start(): void {
@@ -92,12 +95,13 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
+        this.#moveAllPlayersInPlayingBucket();
+
+        this.#gameState = 'playing';
         this.#tickInterval = setInterval(
             () => this.#tick(),
             DEFAULT_TICK_RATE
         );
-
-        this.#moveAllPlayersInPlayingBucket();
     }
 
     stop(): void {
@@ -106,8 +110,10 @@ export class GamingRoom implements IGamingRoom {
         }
 
         clearInterval(this.#tickInterval);
-        this.#tickInterval = null;
         this.#moveAllPlayersInWaitingBucket();
+
+        this.#gameState = 'waiting';
+        this.#tickInterval = null;
     }
 
     // TODO ces fonctions de mouvements pourraient être déplacées dans une classe qui gère la partie/le board
@@ -116,7 +122,9 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        this.#broadcaster.emitToRoom(this.#roomId, 'tick', `${id} moved left`)
+        // TODO enlever cette émission.
+        //  Ici il faut mettre à jour l'état du jeu (attention aux fonctions pures)
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', this.#tickDataBuilder())
     }
 
     moveRight(id: string): void {
@@ -124,7 +132,9 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        this.#broadcaster.emitToRoom(this.#roomId, 'tick', `${id} moved right`)
+        // TODO enlever cette émission.
+        //  Ici il faut mettre à jour l'état du jeu (attention aux fonctions pures)
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', this.#tickDataBuilder())
     }
 
     rotate(id: string): void {
@@ -132,7 +142,9 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        this.#broadcaster.emitToRoom(this.#roomId, 'tick', `${id} rotated`)
+        // TODO enlever cette émission.
+        //  Ici il faut mettre à jour l'état du jeu (attention aux fonctions pures)
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', this.#tickDataBuilder())
     }
 
     dropSoft(id: string): void {
@@ -140,7 +152,9 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        this.#broadcaster.emitToRoom(this.#roomId, 'tick', `${id} drop soft`)
+        // TODO enlever cette émission.
+        //  Ici il faut mettre à jour l'état du jeu (attention aux fonctions pures)
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', this.#tickDataBuilder())
     }
 
     dropHard(id: string): void {
@@ -148,7 +162,9 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        this.#broadcaster.emitToRoom(this.#roomId, 'tick', `${id} drop hard`)
+        // TODO enlever cette émission.
+        //  Ici il faut mettre à jour l'état du jeu (attention aux fonctions pures)
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', this.#tickDataBuilder())
     }
 
     /**
@@ -176,22 +192,19 @@ export class GamingRoom implements IGamingRoom {
      * Sends data to all players in the room at a specific tick rate.
      */
     #tick(): void {
-        this.#broadcaster.emitToRoom(this.#roomId, 'tick', 'game is refreshed')
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', this.#tickDataBuilder())
     }
 
-    /**
-     * Builds the data that is sent to a client when event `roster-update` is fired.
-     */
-    #rosterUpdateDataBuilder = (id: string): Parameters<ServerToClientEvents['roster-update']> => [
-        { canStartGame: this.#canStartGame(id) }
-    ];
+    #tickDataBuilder = (): TickPayload => ({
+        players: this.#players.values().toArray(),
+    });
 
     /**
      * Returns true if the player can start a game. False otherwise.
-     * To start a game, the player must be host and the amount of players must be greater than MIN_PLAYERS_TO_START.
+     * To start a game, the player must be the host of the room and no game must be in progress.
      */
     #canStartGame(id: string): boolean {
-        return this.#isHost(id) && !this.empty;
+        return this.#isHost(id) && this.#gameState === 'waiting';
     }
 
     /**
@@ -217,6 +230,17 @@ export class GamingRoom implements IGamingRoom {
     #moveAllPlayersInWaitingBucket(): void {
         for (const id of this.#buckets.get('playing') ?? []) {
             this.#setState(id, 'waiting');
+        }
+    }
+
+    #broadcastRosterUpdate(): void {
+        const players = [...this.#players.values()];
+
+        for (const id of this.#players.keys()) {
+            this.#broadcaster.emitToPlayer(id, 'roster-update', {
+                canStartGame: this.#canStartGame(id),
+                players,
+            });
         }
     }
 }

@@ -1,3 +1,5 @@
+import {Player} from "./types/player.type";
+
 export interface ClientToServerEvents {
     'drop-soft': () => void;
     'drop-hard': () => void;
@@ -9,9 +11,18 @@ export interface ClientToServerEvents {
 
 export type ClientToServerEventsKeys = keyof ClientToServerEvents;
 
+export type TickPayload = Readonly<{
+    players: ReadonlyArray<Player>;
+}>;
+
+type RosterUpdatePayload = Readonly<{
+    canStartGame: boolean;
+    players: ReadonlyArray<Player>;
+}>;
+
 export interface ServerToClientEvents {
-    'tick': (data: Readonly<string>) => void;
-    'roster-update': (data: Readonly<{ canStartGame: boolean }>) => void;
+    'tick': (data: TickPayload) => void;
+    'roster-update': (data: RosterUpdatePayload) => void;
 }
 
 export type ServerToClientEventsKeys = keyof ServerToClientEvents;

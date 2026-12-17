@@ -8,21 +8,26 @@ export class SocketBroadcaster {
         this.#io = io;
     }
 
+    /**
+     * Emits data to a specific room. All players connected in said room will receive the data.
+     */
     emitToRoom<K extends ServerToClientEventsKeys>(
         roomId: string,
-        channel: K, ...args: Parameters<ServerToClientEvents[K]>
+        channel: K,
+        ...args: Parameters<ServerToClientEvents[K]>
     ): void {
         this.#io.to(roomId).emit(channel, ...args);
     }
 
-    emitCustomDataToEachPlayers<K extends ServerToClientEventsKeys>(
-        allPlayers: Iterable<string>,
+    /**
+     * Emits data to a specific player.
+     */
+    emitToPlayer<K extends ServerToClientEventsKeys>(
+        playerId: string,
         channel: K,
-        buildCustomData: (id: string) => Parameters<ServerToClientEvents[K]>
+        ...args: Parameters<ServerToClientEvents[K]>
     ): void {
-        for (const id of allPlayers) {
-            this.#io.to(id).emit(channel, ...buildCustomData(id));
-        }
+        this.#io.to(playerId).emit(channel, ...args);
     }
 
 }
