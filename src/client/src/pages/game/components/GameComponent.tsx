@@ -64,7 +64,7 @@ export default function GameComponent() {
             // Prevent browser scrolling on arrow key press
             event.preventDefault();
 
-            const channel = CODE_TO_CHANNEL[event.code as keyof typeof CODE_TO_CHANNEL];
+            const channel = CODE_TO_CHANNEL[event.code];
 
             emit(channel);
         }
