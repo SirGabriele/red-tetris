@@ -79,9 +79,9 @@ export class GamingRoom implements IGamingRoom {
         // TODO gérer les % 2 pour laisser l'host savoir qu'il peut lancer une partie
     }
 
-    // TODO stopper la partie si le dernier joueur quitte
     leave(id: string): void {
-        this.#unregisterPlayer(id);
+        this.#players.delete(id);
+
         this.#unregisterFromBuckets(id);
 
         this.#broadcaster.emitCustomDataToEachPlayers(this.#players.keys(), 'roster-update', this.#rosterUpdateDataBuilder);
@@ -92,9 +92,11 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        this.#tickInterval = setInterval(() => {
-            this.#tick();
-        }, DEFAULT_TICK_RATE);
+        this.#tickInterval = setInterval(
+            () => this.#tick(),
+            DEFAULT_TICK_RATE
+        );
+
         this.#moveAllPlayersInPlayingBucket();
     }
 
@@ -168,13 +170,6 @@ export class GamingRoom implements IGamingRoom {
         for (const set of this.#buckets.values()) {
             set.delete(id);
         }
-    }
-
-    /**
-     * Removes the player from the list of all players in this room.
-     */
-    #unregisterPlayer(id: string): void {
-        this.#players.delete(id);
     }
 
     /**
