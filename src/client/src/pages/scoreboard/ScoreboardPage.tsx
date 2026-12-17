@@ -3,6 +3,7 @@ import {useEffect, useState} from 'react'
 import {SCOREBOARD_PAGE_SIZE, type ScoreboardDto} from '@shared/http/dto/scoreboard.dto.ts'
 import {getScoreboard} from '@client/src/pages/scoreboard/api/scoreResource.ts'
 import ScoreboardPanel from '@client/src/pages/scoreboard/component/scoreboardPanel.tsx'
+import Headline from "@client/src/components/Headline.tsx";
 
 const EMPTY_SCOREBOARD: ScoreboardDto = {
     scores: [],
@@ -42,16 +43,7 @@ export default function ScoreboardPage() {
 
     return (
         <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col items-center justify-evenly gap-8 px-4 py-8 lg:flex-row">
-            <div className="flex max-w-xl flex-col items-start">
-                <p className="mb-6 font-mono tracking-[0.25em] text-(--text)">
-                    CHECKOUT OUT THE
-                </p>
-
-                <h1 className="text-7xl font-black">
-                    <span className="text-(--accent)">SCORE</span>
-                    <span className="text-(--text-h)">BOARD</span>
-                </h1>
-            </div>
+            <Headline headlineAccented='SCORE' headline='BOARD' eyebrow='CHECK. OUT. THE.'/>
 
             <div className="flex flex-row items-center gap-20">
                 <ScoreboardPanel

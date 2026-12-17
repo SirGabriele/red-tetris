@@ -4,6 +4,7 @@ import FormButton from "@client/src/pages/game/components/FormButton.tsx";
 import PlayerNameFormField from "@client/src/pages/game/components/PlayerNameFormField.tsx";
 import FormErrorsDisplay from "@client/src/pages/game/components/FormErrorsDisplay.tsx";
 import RoomIdFormField from "@client/src/pages/game/components/RoomIdFormField.tsx";
+import Headline from "@client/src/components/Headline.tsx";
 
 export type FormError = {
     key: string;
@@ -55,15 +56,7 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
     return (
         <div className="mx-auto flex w-full flex-1 max-w-xl items-center px-6">
             <form className="flex flex-col gap-2 w-full" action={submit}>
-                <div>
-                    <p className="mb-3 font-mono text-sm tracking-[0.3em] text-(--text-muted)">
-                        READY.&nbsp;SET.&nbsp;PLAY.
-                    </p>
-
-                    <h1 className="mb-2 text-4xl font-bold">
-                        <span className="text-(--accent)">JOIN</span>&nbsp;ROOM
-                    </h1>
-                </div>
+                <Headline headlineAccented='JOIN' headline='ROOM' eyebrow='READY. SET. PLAY.'/>
 
                 <PlayerNameFormField setPlayerName={setPlayerName} validateForm={validateForm}/>
                 <RoomIdFormField setRoomId={setRoomId} validateForm={validateForm}/>
