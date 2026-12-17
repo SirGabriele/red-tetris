@@ -1,5 +1,4 @@
 import {IGamingRoom, PlayerState} from "@server/game/gamingRoom/gamingRoom.types.ts";
-import {RTID} from "@server/socket/socket.types.ts";
 import {ServerToClientEvents} from "@shared/socketEvents.ts";
 import {SocketBroadcaster} from "@server/game/gamingRoom/socketBroadcaster.ts";
 import {DEFAULT_TICK_RATE} from "@shared/projectConfig.ts";
@@ -20,27 +19,28 @@ export class GamingRoom implements IGamingRoom {
     /**
      * Map of waiting and playing players.
      */
-    readonly #buckets: Map<PlayerState, Set<RTID>>;
+    readonly #buckets: Map<PlayerState, Set<string>>;
 
     /**
-     * This list is used to track the order in which players join. This order is used in the host swap logic.
+     * This map is used to track all players in the room.
+     * By definition a map keep insertion order. This behaviour is important in order to apply the host swap logic.
      * The host of the game is the player who joined the longest time ago, at index 0.
      */
-    readonly #allPlayers: Set<RTID>;
+    readonly #allPlayers: Set<string>;
 
     #tickInterval: NodeJS.Timeout | null;
 
-    constructor(host: RTID, roomID: string, broadcaster: SocketBroadcaster) {
+    constructor(host: string, roomID: string, playerName: string, broadcaster: SocketBroadcaster) {
         this.#roomID = roomID;
         this.#allPlayers = new Set();
         this.#broadcaster = broadcaster;
-        this.#buckets = new Map<PlayerState, Set<RTID>>([
+        this.#buckets = new Map<PlayerState, Set<string>>([
             ['waiting', new Set()],
             ['playing', new Set()]
         ]);
         this.#tickInterval = null;
 
-        this.join(host);
+        this.join(host, playerName);
     }
 
     get host(): IGamingRoom['host'] {
@@ -64,13 +64,13 @@ export class GamingRoom implements IGamingRoom {
      * Makes a new player join the room. The new player is added to the list of all players and placed by default
      * in the waiting list.
      */
-    join(id: RTID): void {
+    join(id: string, playerName: string): void {
         if (this.#allPlayers.has(id)) {
             return;
         }
 
         this.#setState(id, 'waiting');
-        this.#registerPlayer(id);
+        this.#allPlayers.set(id, playerName);
 
         this.#broadcaster.emitCustomDataToEachPlayers(this.#allPlayers, 'new-player-join', this.#newPlayerJoinDataBuilder);
 
@@ -78,7 +78,7 @@ export class GamingRoom implements IGamingRoom {
     }
 
     // TODO stopper la partie si le dernier joueur quitte
-    leave(id: RTID): void {
+    leave(id: string): void {
         this.#unregisterPlayer(id);
         this.#unregisterFromBuckets(id);
 
@@ -153,7 +153,7 @@ export class GamingRoom implements IGamingRoom {
      * @param id    The player's id
      * @param state The new player's state
      */
-    #setState(id: RTID, state: PlayerState): void {
+    #setState(id: string, state: PlayerState): void {
         this.#unregisterFromBuckets(id);
 
         this.#buckets.get(state)?.add(id);
@@ -162,17 +162,10 @@ export class GamingRoom implements IGamingRoom {
     /**
      * Removes a player from the bucket lists.
      */
-    #unregisterFromBuckets(id: RTID): void {
+    #unregisterFromBuckets(id: string): void {
         for (const set of this.#buckets.values()) {
             set.delete(id);
         }
-    }
-
-    /**
-     * Adds the player to the list of all players in this room.
-     */
-    #registerPlayer(id: RTID): void {
-        this.#allPlayers.add(id);
     }
 
     /**

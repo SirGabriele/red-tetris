@@ -1,13 +1,13 @@
 import {beforeEach, describe, expect, it} from 'vitest';
 import {mock, mockReset} from 'vitest-mock-extended';
 import {moveLeftHandler} from '@server/socket/handlers/moveLeftHandler.ts'; // adjust path if needed
-import {RTID, RTSocket} from '@server/socket/socket.types.ts';
+import {RTSocket} from '@server/socket/socket.types.ts';
 import {GamingRoom} from '@server/game/gamingRoom/gamingRoom.ts';
 import EventEmitter from "node:events";
 import {ClientToServerEventsKeys} from "@shared/socketEvents.ts";
 
 describe('moveLeftHandler', () => {
-    const PLAYER_ID: RTID = 'player-1';
+    const PLAYER_ID: string = 'player-1';
     const mockSocket = mock<RTSocket>();
     const mockRoom = mock<GamingRoom>();
     const emitter = new EventEmitter();

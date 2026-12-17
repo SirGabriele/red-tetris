@@ -1,4 +1,5 @@
 import {useNavigate} from 'react-router-dom'
+import {ROUTES} from '@client/src/routes.ts';
 
 export default function HomePage() {
     const navigate = useNavigate()
@@ -14,7 +15,7 @@ export default function HomePage() {
                     <span className="text-(--accent)">RED-</span>TETRIS
                 </h1>
 
-                <button onClick={() => navigate('/game')}
+                <button onClick={() => navigate(ROUTES.GAME)}
                         className=" mt-10 cursor-pointer rounded-md bg-(--accent) px-10 py-4 text-lg font-bold
                         text-white transition hover:bg-(--accent-hover) hover:shadow-(--shadow-red)">
                     Play&nbsp;now
