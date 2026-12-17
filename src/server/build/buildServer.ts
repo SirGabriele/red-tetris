@@ -49,7 +49,7 @@ export async function buildServer(options: { enableLogger: boolean }) {
         reply.sendFile('index.html')
     })
 
-    // Register a middleware that ensures the request contains valid roomID and playerName to allow any connection
+    // Register a middleware that ensures the request contains valid roomId and playerName to allow any connection
     io.use(validateConnection);
 
     server.addHook('preClose', (done) => {
@@ -57,12 +57,12 @@ export async function buildServer(options: { enableLogger: boolean }) {
         done();
     });
 
-    // Store one GamingRoom instance per roomID
+    // Store one GamingRoom instance per roomId
     const gamingRooms = new Map<string, GamingRoom>();
     const broadcaster = new SocketBroadcaster(io);
 
     io.on('connection', (socket) => {
-        const { roomID: roomId, playerName } = socket.data;
+        const { roomId: roomId, playerName } = socket.data;
 
         socket.join(roomId);
 
@@ -71,7 +71,7 @@ export async function buildServer(options: { enableLogger: boolean }) {
         // Get existing GamingRoom or create a new one with this socket as host
         let gamingRoom = gamingRooms.get(roomId);
 
-        // If no GamingRoom has been created for this roomID, creates a new one.
+        // If no GamingRoom has been created for this roomId, creates a new one.
         // Otherwise, joins the already existing room.
         if (!gamingRoom) {
             gamingRoom = new GamingRoom(socket.id, roomId, playerName, broadcaster);

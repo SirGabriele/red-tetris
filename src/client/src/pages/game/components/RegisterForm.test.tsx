@@ -17,13 +17,13 @@ describe('RegisterForm', () => {
     it('should call onSubmit when the form button is clicked with valid values', async () => {
         const user = userEvent.setup();
         const playerName = 'Jane';
-        const roomID = '123';
+        const roomId = '123';
 
         await user.type(screen.getByTestId('player-name-form-field'), playerName);
-        await user.type(screen.getByTestId('room-id-form-field'), roomID);
+        await user.type(screen.getByTestId('room-id-form-field'), roomId);
         await user.click(screen.getByTestId('submit-button-form-field'));
 
-        expect(mockOnSubmit).toHaveBeenCalledWith(roomID, playerName);
+        expect(mockOnSubmit).toHaveBeenCalledWith(roomId, playerName);
     });
 
     it('should not call onSubmit when the form button is clicked with invalid values', async () => {
@@ -48,7 +48,7 @@ describe('RegisterForm', () => {
         ).toBeInTheDocument();
     });
 
-    it('should display error when room ID is invalid', async () => {
+    it('should display error when room Id is invalid', async () => {
         const user = userEvent.setup();
 
         await user.type(screen.getByTestId('room-id-form-field'), '12345');

@@ -8,7 +8,7 @@ export class GamingRoom implements IGamingRoom {
     /**
      * The id of the room.
      */
-    readonly #roomID: string;
+    readonly #roomId: string;
 
     /**
      * The service that handle communications from the server to clients.
@@ -29,8 +29,8 @@ export class GamingRoom implements IGamingRoom {
 
     #tickInterval: NodeJS.Timeout | null;
 
-    constructor(host: string, roomID: string, playerName: string, broadcaster: SocketBroadcaster) {
-        this.#roomID = roomID;
+    constructor(host: string, roomId: string, playerName: string, broadcaster: SocketBroadcaster) {
+        this.#roomId = roomId;
         this.#players = new Map();
         this.#broadcaster = broadcaster;
         this.#buckets = new Map<PlayerState, Set<string>>([
@@ -116,7 +116,7 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        this.#broadcaster.emitToRoom(this.#roomID, 'tick', `${id} moved left`)
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', `${id} moved left`)
     }
 
     moveRight(id: string): void {
@@ -124,7 +124,7 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        this.#broadcaster.emitToRoom(this.#roomID, 'tick', `${id} moved right`)
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', `${id} moved right`)
     }
 
     rotate(id: string): void {
@@ -132,7 +132,7 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        this.#broadcaster.emitToRoom(this.#roomID, 'tick', `${id} rotated`)
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', `${id} rotated`)
     }
 
     dropSoft(id: string): void {
@@ -140,7 +140,7 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        this.#broadcaster.emitToRoom(this.#roomID, 'tick', `${id} drop soft`)
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', `${id} drop soft`)
     }
 
     dropHard(id: string): void {
@@ -148,7 +148,7 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        this.#broadcaster.emitToRoom(this.#roomID, 'tick', `${id} drop hard`)
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', `${id} drop hard`)
     }
 
     /**
@@ -176,7 +176,7 @@ export class GamingRoom implements IGamingRoom {
      * Sends data to all players in the room at a specific tick rate.
      */
     #tick(): void {
-        this.#broadcaster.emitToRoom(this.#roomID, 'tick', 'game is refreshed')
+        this.#broadcaster.emitToRoom(this.#roomId, 'tick', 'game is refreshed')
     }
 
     /**

@@ -157,11 +157,11 @@ describe('buildServer', () => {
     it.each([{
         roomId: '0',
         playerName: 'Jane',
-        expectedMessage: 'Room ID must be between 1 and 9999',
+        expectedMessage: 'Room Id must be between 1 and 9999',
     }, {
         roomId: '10000',
         playerName: 'Jane',
-        expectedMessage: 'Room ID must be between 1 and 9999',
+        expectedMessage: 'Room Id must be between 1 and 9999',
     }, {
         roomId: '1',
         playerName: 'Jane Doe',

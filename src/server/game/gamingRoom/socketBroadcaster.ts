@@ -9,10 +9,10 @@ export class SocketBroadcaster {
     }
 
     emitToRoom<K extends ServerToClientEventsKeys>(
-        roomID: string,
+        roomId: string,
         channel: K, ...args: Parameters<ServerToClientEvents[K]>
     ): void {
-        this.#io.to(roomID).emit(channel, ...args);
+        this.#io.to(roomId).emit(channel, ...args);
     }
 
     emitCustomDataToEachPlayers<K extends ServerToClientEventsKeys>(
