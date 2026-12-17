@@ -62,22 +62,22 @@ export async function buildServer(options: { enableLogger: boolean }) {
     const broadcaster = new SocketBroadcaster(io);
 
     io.on('connection', (socket) => {
-        const { roomID, playerName } = socket.data;
+        const { roomID: roomId, playerName } = socket.data;
 
-        socket.join(roomID);
+        socket.join(roomId);
 
         logger.info(`Player (${playerName} - ${socket.id}) connected.`);
 
         // Get existing GamingRoom or create a new one with this socket as host
-        let gamingRoom = gamingRooms.get(roomID);
+        let gamingRoom = gamingRooms.get(roomId);
 
-        // If no GamingRoom has been created for this roomID, creates a new one. Otherwise, joins the already
-        // existing room
+        // If no GamingRoom has been created for this roomID, creates a new one.
+        // Otherwise, joins the already existing room.
         if (!gamingRoom) {
-            gamingRoom = new GamingRoom(socket.id, roomID, broadcaster);
-            gamingRooms.set(roomID, gamingRoom);
+            gamingRoom = new GamingRoom(socket.id, roomId, playerName, broadcaster);
+            gamingRooms.set(roomId, gamingRoom);
         } else {
-            gamingRoom.join(socket.id);
+            gamingRoom.join(socket.id, playerName);
         }
 
         registerAllHandlers(socket, gamingRoom);
@@ -88,8 +88,9 @@ export async function buildServer(options: { enableLogger: boolean }) {
             gamingRoom.leave(socket.id);
 
             if (gamingRoom.empty) {
-                logger.info(`Room ${roomID} is empty. It is destroyed.`)
-                gamingRooms.delete(roomID);
+                logger.info(`Room ${roomId} is empty. It is destroyed.`)
+                gamingRoom.stop();
+                gamingRooms.delete(roomId);
             }
         });
     });
