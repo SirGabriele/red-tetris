@@ -1,11 +1,11 @@
 import type {Dispatch, SetStateAction} from "react";
 
 type RoomIdFormFieldProps = {
-    setRoomID: Dispatch<SetStateAction<string>>;
+    setRoomId: Dispatch<SetStateAction<string>>;
     validateForm: () => boolean;
 };
 
-export default function RoomIdFormField({ setRoomID, validateForm }: RoomIdFormFieldProps) {
+export default function RoomIdFormField({ setRoomId, validateForm }: RoomIdFormFieldProps) {
     return (
         <div>
             <label htmlFor="roomId" className="mb-2 block text-sm text-(--text)">
@@ -29,7 +29,7 @@ export default function RoomIdFormField({ setRoomID, validateForm }: RoomIdFormF
                     [&::-webkit-inner-spin-button]:appearance-none
                 "
                 data-testid="room-id-form-field"
-                onChange={e => setRoomID(e.target.value)}
+                onChange={e => setRoomId(e.target.value)}
                 onBlur={validateForm}
             />
         </div>

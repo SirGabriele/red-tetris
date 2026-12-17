@@ -3,7 +3,7 @@ import Layout from "@client/src/components/layout/Layout.tsx";
 import HomePage from "@client/src/pages/home/HomePage.tsx";
 import GamePage from "@client/src/pages/game/GamePage.tsx";
 import ScoreboardPage from "@client/src/pages/scoreboard/ScoreboardPage.tsx";
-import {ROUTES, ROUTE_PATTERNS} from "@shared/utils/routesUtils.ts";
+import {ROUTE_PATTERNS, ROUTES} from "@client/src/routes.ts";
 
 export default function App() {
     return (
