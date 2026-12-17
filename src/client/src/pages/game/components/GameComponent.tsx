@@ -2,6 +2,7 @@ import {useCallback, useEffect, useState} from "react";
 import {type ClientToServerEventsKeys, type ServerToClientEvents} from "@shared/socketEvents.ts";
 import TetrisBoard from "@client/src/pages/game/components/TetrisBoard.tsx";
 import {useSocketActions} from "@client/src/stores/socket.store.ts";
+import ButtonComponent from "@client/src/components/ButtonComponent.tsx";
 
 const CODE_TO_CHANNEL: Record<string, ClientToServerEventsKeys> = {
     ArrowLeft: 'move-left',
@@ -37,6 +38,10 @@ export default function GameComponent() {
 
     function startGame() {
         console.log('startGame');
+    }
+
+    function stopGame() {
+        console.log('stopGame');
     }
 
     useEffect(() => {
@@ -78,25 +83,11 @@ export default function GameComponent() {
 
     return (
         <main className='flex w-full'>
-            <div className='flex flex-col flex-2 justify-center items-center  '>
+            <div className='flex flex-col gap-2 flex-2 justify-center items-center  '>
                 <TetrisBoard size='normal' name='You'/>
-                <div>
-                    <button onClick={addOpponent}
-                            className=" mt-10 cursor-pointer rounded-md bg-(--accent) px-10 py-4 text-lg font-bold
-                            text-white transition hover:bg-(--accent-hover) hover:shadow-(--shadow-red)">
-                        Add opponent
-                    </button>
-                    <button onClick={removeOpponent}
-                            className=" mt-10 cursor-pointer rounded-md bg-(--accent) px-10 py-4 text-lg font-bold
-                            text-white transition hover:bg-(--accent-hover) hover:shadow-(--shadow-red)">
-                        Remove opponent
-                    </button>
-                    <button onClick={startGame}
-                            disabled={!canStartGame}
-                            className=" mt-10 cursor-pointer rounded-md bg-(--accent) px-10 py-4 text-lg font-bold
-                            text-white transition hover:bg-(--accent-hover) hover:shadow-(--shadow-red)">
-                        Start game
-                    </button>
+                <div className='flex gap-2'>
+                    <ButtonComponent label='Start game' onClick={startGame} />
+                    <ButtonComponent label='Stop game' onClick={stopGame} />
                 </div>
             </div>
 
