@@ -1,5 +1,5 @@
 import NavBarLink from '@client/src/components/layout/NavBarLink.tsx'
-import {ROUTES} from '@shared/utils/routesUtils.ts'
+import {ROUTES} from "@client/src/routes.ts";
 
 export default function NavBar() {
     return (

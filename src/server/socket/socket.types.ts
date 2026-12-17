@@ -4,3 +4,5 @@ import type {ClientToServerEvents, ServerToClientEvents} from "@shared/socketEve
 export type RTSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 
 export type RTServer = Server<ClientToServerEvents, ServerToClientEvents>;
+
+export type RTID = Socket['id'];

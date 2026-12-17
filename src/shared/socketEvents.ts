@@ -1,22 +1,17 @@
-import {WsChannels} from "./ws/wsChannels";
-
 export interface ClientToServerEvents {
-    [WsChannels.DROP_SOFT]: () => void;
-    [WsChannels.DROP_HARD]: () => void;
-    [WsChannels.JOIN_ROOM]: () => void;
-    [WsChannels.MOVE_LEFT]: () => void;
-    [WsChannels.MOVE_RIGHT]: () => void;
-    [WsChannels.ROTATE]: () => void;
+    'drop-soft': () => void;
+    'drop-hard': () => void;
+    'join-room': () => void;
+    'move-left': () => void;
+    'move-right': () => void;
+    'rotate': () => void;
 }
+
+export type ClientToServerEventsKeys = keyof ClientToServerEvents;
 
 export interface ServerToClientEvents {
-    [WsChannels.STATE_CHANGED]: (data: string) => void;
+    'tick': (data: Readonly<string>) => void;
+    'new-player-join': (data: Readonly<{ canStartGame: boolean }>) => void;
 }
 
-export const KEY_TO_CHANNEL = {
-    ArrowLeft: WsChannels.MOVE_LEFT,
-    ArrowRight: WsChannels.MOVE_RIGHT,
-    ArrowUp: WsChannels.ROTATE,
-    ArrowDown: WsChannels.DROP_SOFT,
-    Space: WsChannels.DROP_HARD,
-} as const;
+export type ServerToClientEventsKeys = keyof ServerToClientEvents;

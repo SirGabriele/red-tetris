@@ -1,4 +1,4 @@
-import fastify, {FastifyInstance} from "fastify";
+import fastify from "fastify";
 import fastifyStatic from '@fastify/static'
 import {Server} from 'socket.io';
 import {RTServer} from "@server/socket/socket.types.ts";
@@ -7,20 +7,21 @@ import {validateConnection} from "@server/socket/middleware/auth.validation.ts";
 import path from "node:path";
 import {FRONT_URL} from "@shared/projectConfig.ts";
 import {scoreboardController} from "@server/scoreboard/scoreboard.controller.ts";
+import {GamingRoom} from "@server/game/gamingRoom/gamingRoom.ts";
+import {SocketBroadcaster} from "@server/game/gamingRoom/socketBroadcaster.ts";
+import {logger} from "@server/logger/logger.ts";
 
 /**
  * Builds the server and register routes.
  *
  * @param options Server options.
  */
-export async function buildServer(options: { enableLogger?: boolean }): Promise<FastifyInstance> {
-    const server: FastifyInstance = fastify({
-        logger: options?.enableLogger ?? {
-            transport: {
-                target: 'pino-pretty'
-            }
-        }
+export async function buildServer(options: { enableLogger: boolean }) {
+    const server = fastify({
+        loggerInstance: logger
     });
+
+    logger.level = options.enableLogger ? 'info' : 'silent';
 
     server.addHook('onRequest', async (request, reply) => {
         if (request.method === 'GET') {
@@ -56,17 +57,40 @@ export async function buildServer(options: { enableLogger?: boolean }): Promise<
         done();
     });
 
-    io.on('connection', (socket) => {
-        socket.data.log = server.log.child({
-            socketID: socket.id,
-            roomID: socket.data.roomID,
-            playerName: socket.data.playerName
-        });
+    // Store one GamingRoom instance per roomID
+    const gamingRooms = new Map<string, GamingRoom>();
+    const broadcaster = new SocketBroadcaster(io);
 
-        registerAllHandlers(io, socket);
+    io.on('connection', (socket) => {
+        const { roomID, playerName } = socket.data;
+
+        socket.join(roomID);
+
+        logger.info(`Player (${playerName} - ${socket.id}) connected.`);
+
+        // Get existing GamingRoom or create a new one with this socket as host
+        let gamingRoom = gamingRooms.get(roomID);
+
+        // If no GamingRoom has been created for this roomID, creates a new one. Otherwise, joins the already
+        // existing room
+        if (!gamingRoom) {
+            gamingRoom = new GamingRoom(socket.id, roomID, broadcaster);
+            gamingRooms.set(roomID, gamingRoom);
+        } else {
+            gamingRoom.join(socket.id);
+        }
+
+        registerAllHandlers(socket, gamingRoom);
 
         socket.on('disconnect', (reason) => {
-            socket.data.log.info(`User ${socket.id} disconnected from room. Reason: ${reason}`);
+            logger.info(`Player (${playerName} - ${socket.id}) disconnected. Reason : ${reason}`);
+
+            gamingRoom.leave(socket.id);
+
+            if (gamingRoom.empty) {
+                logger.info(`Room ${roomID} is empty. It is destroyed.`)
+                gamingRooms.delete(roomID);
+            }
         });
     });
 

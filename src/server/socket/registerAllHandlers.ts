@@ -1,16 +1,15 @@
-import {RTServer, RTSocket} from "@server/socket/socket.types.ts";
-import {registerJoinRoomHandler} from "@server/socket/handlers/registerJoinRoomHandler.ts";
-import {registerMoveLeftHandler} from "@server/socket/handlers/registerMoveLeftHandler.ts";
-import {registerRotateHandler} from "@server/socket/handlers/registerRotateHandler.ts";
-import {registerMoveRightHandler} from "@server/socket/handlers/registerMoveRightHandler.ts";
-import {registerDropSoftHandler} from "@server/socket/handlers/registerDropSoftHandler.ts";
-import {registerDropHardHandler} from "@server/socket/handlers/registerDropHardHandler.ts";
+import {RTSocket} from "@server/socket/socket.types.ts";
+import {moveLeftHandler} from "@server/socket/handlers/moveLeftHandler.ts";
+import {GamingRoom} from "@server/game/gamingRoom/gamingRoom.ts";
+import {rotateHandler} from "@server/socket/handlers/rotateHandler.ts";
+import {moveRightHandler} from "@server/socket/handlers/moveRightHandler.ts";
+import {dropSoftHandler} from "@server/socket/handlers/dropSoftHandler.ts";
+import {dropHardHandler} from "@server/socket/handlers/dropHardHandler.ts";
 
-export function registerAllHandlers(io: RTServer, socket: RTSocket) {
-    registerJoinRoomHandler(socket);
-    registerMoveLeftHandler(io, socket);
-    registerRotateHandler(io, socket);
-    registerMoveRightHandler(io, socket);
-    registerDropSoftHandler(io, socket);
-    registerDropHardHandler(io, socket);
+export function registerAllHandlers(socket: RTSocket, room: GamingRoom) {
+    moveLeftHandler(socket, room);
+    moveRightHandler(socket, room);
+    rotateHandler(socket, room);
+    dropSoftHandler(socket, room);
+    dropHardHandler(socket, room);
 }
