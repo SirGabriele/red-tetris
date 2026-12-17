@@ -1,20 +1,20 @@
 import type {Dispatch, SetStateAction} from "react";
 
-type RoomIDFormFieldProps = {
-    setRoomID: Dispatch<SetStateAction<string>>;
+type RoomIdFormFieldProps = {
+    setRoomId: Dispatch<SetStateAction<string>>;
     validateForm: () => boolean;
 };
 
-export default function RoomIDFormField({ setRoomID, validateForm }: RoomIDFormFieldProps) {
+export default function RoomIdFormField({ setRoomId, validateForm }: RoomIdFormFieldProps) {
     return (
         <div>
-            <label htmlFor="roomID" className="mb-2 block text-sm text-(--text)">
+            <label htmlFor="roomId" className="mb-2 block text-sm text-(--text)">
                 Room&nbsp;ID
             </label>
 
             <input
-                id="roomID"
-                name="roomID"
+                id="roomId"
+                name="roomId"
                 type="number"
                 placeholder="1, 2, 3..."
                 required
@@ -29,7 +29,7 @@ export default function RoomIDFormField({ setRoomID, validateForm }: RoomIDFormF
                     [&::-webkit-inner-spin-button]:appearance-none
                 "
                 data-testid="room-id-form-field"
-                onChange={e => setRoomID(e.target.value)}
+                onChange={e => setRoomId(e.target.value)}
                 onBlur={validateForm}
             />
         </div>

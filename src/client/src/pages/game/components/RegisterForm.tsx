@@ -2,7 +2,7 @@ import {useState} from "react";
 import {PLAYER_NAME_PATTERN_REGEXP, ROOM_ID_PATTERN_REGEXP} from "@shared/utils/regexPatterns.ts";
 import FormButton from "@client/src/pages/game/components/FormButton.tsx";
 import PlayerNameFormField from "@client/src/pages/game/components/PlayerNameFormField.tsx";
-import RoomIDFormField from "@client/src/pages/game/components/RoomIdFormField.tsx";
+import RoomIdFormField from "@client/src/pages/game/components/RoomIdFormField.tsx";
 import FormErrorsDisplay from "@client/src/pages/game/components/FormErrorsDisplay.tsx";
 
 export type FormError = {
@@ -66,7 +66,7 @@ export default function RegisterForm({ onSubmit }: RegisterFormProps) {
                 </div>
 
                 <PlayerNameFormField setPlayerName={setPlayerName} validateForm={validateForm}/>
-                <RoomIDFormField setRoomID={setRoomID} validateForm={validateForm}/>
+                <RoomIdFormField setRoomID={setRoomID} validateForm={validateForm}/>
                 <FormErrorsDisplay errors={errors}/>
                 <FormButton/>
             </form>
