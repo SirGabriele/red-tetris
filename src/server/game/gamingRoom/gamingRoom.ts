@@ -4,8 +4,6 @@ import {SocketBroadcaster} from "@server/game/gamingRoom/socketBroadcaster.ts";
 import {DEFAULT_TICK_RATE} from "@shared/projectConfig.ts";
 import {Player, PlayerState} from "@shared/types/player.type.ts";
 
-const MIN_PLAYERS_TO_START = 1;
-
 export class GamingRoom implements IGamingRoom {
     /**
      * The id of the room.
@@ -53,12 +51,8 @@ export class GamingRoom implements IGamingRoom {
         return this.#buckets;
     }
 
-    get totalPlayers(): number {
-        return this.#players.size;
-    }
-
     get empty(): boolean {
-        return this.totalPlayers === 0;
+        return this.#players.size === 0;
     }
 
     /**
@@ -202,7 +196,7 @@ export class GamingRoom implements IGamingRoom {
      * To start a game, the player must be host and the amount of players must be greater than MIN_PLAYERS_TO_START.
      */
     #canStartGame(id: string): boolean {
-        return this.#isHost(id) && this.totalPlayers >= MIN_PLAYERS_TO_START;
+        return this.#isHost(id) && !this.empty;
     }
 
     /**

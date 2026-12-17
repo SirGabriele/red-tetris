@@ -3,7 +3,6 @@ import {PlayerState} from "@shared/types/player.type.ts";
 export interface IGamingRoom {
     host: string | null;
     buckets: ReadonlyMap<PlayerState, ReadonlySet<string>>;
-    totalPlayers: number;
     empty: boolean;
     join: (id: string, playerName: string) => void;
     leave: (id: string) => void;
