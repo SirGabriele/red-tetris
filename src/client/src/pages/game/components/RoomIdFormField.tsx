@@ -1,11 +1,11 @@
 import type {Dispatch, SetStateAction} from "react";
 
-type RoomIDFormFieldProps = {
+type RoomIdFormFieldProps = {
     setRoomID: Dispatch<SetStateAction<string>>;
     validateForm: () => boolean;
 };
 
-export default function RoomIDFormField({ setRoomID, validateForm }: RoomIDFormFieldProps) {
+export default function RoomIdFormField({ setRoomID, validateForm }: RoomIdFormFieldProps) {
     return (
         <div>
             <label htmlFor="roomId" className="mb-2 block text-sm text-(--text)">
