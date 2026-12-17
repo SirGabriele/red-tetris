@@ -1,7 +1,8 @@
-import {IGamingRoom, PlayerState} from "@server/game/gamingRoom/gamingRoom.types.ts";
+import {IGamingRoom} from "@server/game/gamingRoom/gamingRoom.types.ts";
 import {ServerToClientEvents} from "@shared/socketEvents.ts";
 import {SocketBroadcaster} from "@server/game/gamingRoom/socketBroadcaster.ts";
 import {DEFAULT_TICK_RATE} from "@shared/projectConfig.ts";
+import {Player, PlayerState} from "@shared/types/player.type.ts";
 
 const MIN_PLAYERS_TO_START = 1;
 
@@ -26,13 +27,13 @@ export class GamingRoom implements IGamingRoom {
      * By definition a map keep insertion order. This behaviour is important in order to apply the host swap logic.
      * The host of the game is the player who joined the longest time ago, at index 0.
      */
-    readonly #allPlayers: Set<string>;
+    readonly #players: Map<string, Player>;
 
     #tickInterval: NodeJS.Timeout | null;
 
     constructor(host: string, roomID: string, playerName: string, broadcaster: SocketBroadcaster) {
         this.#roomID = roomID;
-        this.#allPlayers = new Set();
+        this.#players = new Map();
         this.#broadcaster = broadcaster;
         this.#buckets = new Map<PlayerState, Set<string>>([
             ['waiting', new Set()],
@@ -44,7 +45,7 @@ export class GamingRoom implements IGamingRoom {
     }
 
     get host(): IGamingRoom['host'] {
-        const [first] = this.#allPlayers;
+        const [first] = this.#players.keys();
         return first ?? null;
     }
 
@@ -53,7 +54,7 @@ export class GamingRoom implements IGamingRoom {
     }
 
     get totalPlayers(): number {
-        return this.#allPlayers.size;
+        return this.#players.size;
     }
 
     get empty(): boolean {
@@ -65,14 +66,21 @@ export class GamingRoom implements IGamingRoom {
      * in the waiting list.
      */
     join(id: string, playerName: string): void {
-        if (this.#allPlayers.has(id)) {
+        if (this.#players.has(id)) {
             return;
         }
 
-        this.#setState(id, 'waiting');
-        this.#allPlayers.set(id, playerName);
+        const waitingState: PlayerState = 'waiting';
 
-        this.#broadcaster.emitCustomDataToEachPlayers(this.#allPlayers, 'new-player-join', this.#newPlayerJoinDataBuilder);
+        this.#setState(id, waitingState);
+
+        this.#players.set(id, {
+            id: id,
+            name: playerName,
+            state: waitingState
+        });
+
+        this.#broadcaster.emitCustomDataToEachPlayers(this.#players.keys(), 'new-player-join', this.#newPlayerJoinDataBuilder);
 
         // TODO gérer les % 2 pour laisser l'host savoir qu'il peut lancer une partie
     }
@@ -82,7 +90,7 @@ export class GamingRoom implements IGamingRoom {
         this.#unregisterPlayer(id);
         this.#unregisterFromBuckets(id);
 
-        this.#broadcaster.emitCustomDataToEachPlayers(this.#allPlayers, 'new-player-join', this.#newPlayerJoinDataBuilder);
+        this.#broadcaster.emitCustomDataToEachPlayers(this.#players.keys(), 'new-player-join', this.#newPlayerJoinDataBuilder);
     }
 
     start(): void {
@@ -107,7 +115,7 @@ export class GamingRoom implements IGamingRoom {
     }
 
     // TODO ces fonctions de mouvements pourraient être déplacées dans une classe qui gère la partie/le board
-    moveLeft(id: RTID): void {
+    moveLeft(id: string): void {
         if (!this.#isPlaying(id)) {
             return;
         }
@@ -115,7 +123,7 @@ export class GamingRoom implements IGamingRoom {
         this.#broadcaster.emitToRoom(this.#roomID, 'tick', `${id} moved left`)
     }
 
-    moveRight(id: RTID): void {
+    moveRight(id: string): void {
         if (!this.#isPlaying(id)) {
             return;
         }
@@ -123,7 +131,7 @@ export class GamingRoom implements IGamingRoom {
         this.#broadcaster.emitToRoom(this.#roomID, 'tick', `${id} moved right`)
     }
 
-    rotate(id: RTID): void {
+    rotate(id: string): void {
         if (!this.#isPlaying(id)) {
             return;
         }
@@ -131,7 +139,7 @@ export class GamingRoom implements IGamingRoom {
         this.#broadcaster.emitToRoom(this.#roomID, 'tick', `${id} rotated`)
     }
 
-    dropSoft(id: RTID): void {
+    dropSoft(id: string): void {
         if (!this.#isPlaying(id)) {
             return;
         }
@@ -139,7 +147,7 @@ export class GamingRoom implements IGamingRoom {
         this.#broadcaster.emitToRoom(this.#roomID, 'tick', `${id} drop soft`)
     }
 
-    dropHard(id: RTID): void {
+    dropHard(id: string): void {
         if (!this.#isPlaying(id)) {
             return;
         }
@@ -171,8 +179,8 @@ export class GamingRoom implements IGamingRoom {
     /**
      * Removes the player from the list of all players in this room.
      */
-    #unregisterPlayer(id: RTID): void {
-        this.#allPlayers.delete(id);
+    #unregisterPlayer(id: string): void {
+        this.#players.delete(id);
     }
 
     /**
@@ -185,7 +193,7 @@ export class GamingRoom implements IGamingRoom {
     /**
      * Builds the data that is sent to a client when event `new-player-join` is fired.
      */
-    #newPlayerJoinDataBuilder = (id: RTID): Parameters<ServerToClientEvents['new-player-join']> => [
+    #newPlayerJoinDataBuilder = (id: string): Parameters<ServerToClientEvents['new-player-join']> => [
         { canStartGame: this.#canStartGame(id) }
     ];
 
@@ -193,21 +201,21 @@ export class GamingRoom implements IGamingRoom {
      * Returns true if the player can start a game. False otherwise.
      * To start a game, the player must be host and the amount of players must be greater than MIN_PLAYERS_TO_START.
      */
-    #canStartGame(id: RTID): boolean {
+    #canStartGame(id: string): boolean {
         return this.#isHost(id) && this.totalPlayers >= MIN_PLAYERS_TO_START;
     }
 
     /**
      * Returns true if the player is the room's host. False otherwise.
      */
-    #isHost(id: RTID): boolean {
+    #isHost(id: string): boolean {
         return this.host === id;
     }
 
     /**
      * Returns true if the player is currently in the playing bucket. False otherwise.
      */
-    #isPlaying(id: RTID): boolean {
+    #isPlaying(id: string): boolean {
         return this.#buckets.get('playing')?.has(id) ?? false;
     }
 
