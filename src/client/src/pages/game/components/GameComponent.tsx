@@ -22,7 +22,7 @@ export default function GameComponent() {
         console.log('tickHandler', data);
     }, []);
 
-    const newPlayerJoinHandler = useCallback<ServerToClientEvents['new-player-join']>(data => {
+    const newPlayerJoinHandler = useCallback<ServerToClientEvents['roster-update']>(data => {
         console.log('newPlayerJoinHandler', data);
         setCanStartGame(data.canStartGame);
     }, []);
@@ -41,7 +41,7 @@ export default function GameComponent() {
 
     useEffect(() => {
         const offTick = on('tick', tickHandler);
-        const offNewPlayerJoin = on('new-player-join', newPlayerJoinHandler)
+        const offNewPlayerJoin = on('roster-update', newPlayerJoinHandler)
 
         return () => {
             offTick();

@@ -74,7 +74,7 @@ export class GamingRoom implements IGamingRoom {
             state: waitingState
         });
 
-        this.#broadcaster.emitCustomDataToEachPlayers(this.#players.keys(), 'new-player-join', this.#newPlayerJoinDataBuilder);
+        this.#broadcaster.emitCustomDataToEachPlayers(this.#players.keys(), 'roster-update', this.#rosterUpdateDataBuilder);
 
         // TODO gérer les % 2 pour laisser l'host savoir qu'il peut lancer une partie
     }
@@ -84,7 +84,7 @@ export class GamingRoom implements IGamingRoom {
         this.#unregisterPlayer(id);
         this.#unregisterFromBuckets(id);
 
-        this.#broadcaster.emitCustomDataToEachPlayers(this.#players.keys(), 'new-player-join', this.#newPlayerJoinDataBuilder);
+        this.#broadcaster.emitCustomDataToEachPlayers(this.#players.keys(), 'roster-update', this.#rosterUpdateDataBuilder);
     }
 
     start(): void {
@@ -185,9 +185,9 @@ export class GamingRoom implements IGamingRoom {
     }
 
     /**
-     * Builds the data that is sent to a client when event `new-player-join` is fired.
+     * Builds the data that is sent to a client when event `roster-update` is fired.
      */
-    #newPlayerJoinDataBuilder = (id: string): Parameters<ServerToClientEvents['new-player-join']> => [
+    #rosterUpdateDataBuilder = (id: string): Parameters<ServerToClientEvents['roster-update']> => [
         { canStartGame: this.#canStartGame(id) }
     ];
 
