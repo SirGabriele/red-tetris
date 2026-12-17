@@ -1,4 +1,4 @@
-export type PlayerState = 'waiting' | 'playing';
+import {PlayerState} from "@shared/types/player.type.ts";
 
 export interface IGamingRoom {
     host: string | null;
