@@ -7,6 +7,7 @@ import {
     type ServerToClientEvents,
     type ServerToClientEventsKeys
 } from "@shared/socketEvents";
+import type {AuthParams} from "@shared/types/authParams.type.ts";
 
 interface SocketState {
     socket: RTSocket | null;
@@ -38,7 +39,7 @@ const INITIAL_STATE: Omit<SocketState, 'actions'> = {
 export const useGameSocket = create<SocketState>()((set, get) => ({
     ...INITIAL_STATE,
     actions: {
-        connect: (roomID: string, playerName: string) => {
+        connect: (roomId: string, playerName: string) => {
             // Clean up any existing connection before opening a new one
             const existingSocket = get().socket;
 
@@ -49,7 +50,7 @@ export const useGameSocket = create<SocketState>()((set, get) => ({
 
             const socket: RTSocket = io(BACK_URL, {
                 reconnection: false,
-                auth: { roomID, playerName }
+                auth: { roomId, playerName } satisfies AuthParams
             });
 
             socket.on('connect', () => {
@@ -84,7 +85,7 @@ export const useGameSocket = create<SocketState>()((set, get) => ({
             }
 
             // TODO est-ce nécessaire? onDisconnect fait déjà ça normalement
-            // set({ socket: null, isConnected: false, roomID: null });
+            // set({ socket: null, isConnected: false, roomId: null });
         },
         emit: (channel) => {
             const socket = get().socket;
