@@ -1,7 +1,7 @@
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import GamePage from './GamePage';
-import {useGameSocketActions, useGameSocketConnected} from "@client/src/stores/gameSocket.store";
+import {useSocketActions, useSocketIsConnected} from "@client/src/stores/socket.store.ts";
 
 vi.mock('@client/src/pages/game/components/RegisterForm.tsx', () => ({
     default: ({ onSubmit }: { onSubmit: (roomId: string, playerName: string) => void }) => (
@@ -12,9 +12,18 @@ vi.mock('@client/src/pages/game/components/RegisterForm.tsx', () => ({
     )
 }));
 
-vi.mock('@client/src/stores/gameSocket.store', () => ({
-    useGameSocketConnected: vi.fn(),
-    useGameSocketActions: vi.fn(),
+const { mockActions } = vi.hoisted(() => ({
+    mockActions: {
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+        emit: vi.fn(),
+        on: vi.fn(() => vi.fn()),
+    }
+}));
+
+vi.mock('@client/src/stores/socket.store', () => ({
+    useSocketIsConnected: vi.fn(),
+    useSocketActions: vi.fn(() => mockActions),
 }));
 
 vi.mock('@client/src/pages/game/components/GameComponent.tsx', () => ({
@@ -22,16 +31,21 @@ vi.mock('@client/src/pages/game/components/GameComponent.tsx', () => ({
 }));
 
 describe('GamePage', () => {
-    const connectMock = vi.fn();
-    const disconnectMock = vi.fn();
+    const mockConnect = vi.fn();
+    const mockDisconnect = vi.fn();
+    const mockEmit = vi.fn();
+    const mockOn = vi.fn(() => vi.fn());
 
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(useGameSocketConnected).mockReturnValue(false);
-        vi.mocked(useGameSocketActions).mockReturnValue({
-            connect: connectMock,
-            disconnect: disconnectMock,
-        } as unknown as ReturnType<typeof useGameSocketActions>);
+
+        vi.mocked(useSocketIsConnected).mockReturnValue(false);
+        vi.mocked(useSocketActions).mockReturnValue({
+            connect: mockConnect,
+            disconnect: mockDisconnect,
+            emit: mockEmit,
+            on: mockOn,
+        });
     });
 
     afterEach(() => {
@@ -46,7 +60,7 @@ describe('GamePage', () => {
     });
 
     it('renders GameComponent when connected', () => {
-        vi.mocked(useGameSocketConnected).mockReturnValue(true);
+        vi.mocked(useSocketIsConnected).mockReturnValue(true);
 
         render(<GamePage/>);
 
@@ -55,14 +69,14 @@ describe('GamePage', () => {
     });
 
     it('re-renders RegisterForm when disconnected', () => {
-        vi.mocked(useGameSocketConnected).mockReturnValue(true);
+        vi.mocked(useSocketIsConnected).mockReturnValue(true);
 
         const { rerender } = render(<GamePage />);
 
         expect(screen.getByTestId('mock-game-component')).toBeInTheDocument();
         expect(screen.queryByTestId('mock-register-form')).not.toBeInTheDocument();
 
-        vi.mocked(useGameSocketConnected).mockReturnValue(false);
+        vi.mocked(useSocketIsConnected).mockReturnValue(false);
 
         rerender(<GamePage />);
 
@@ -75,7 +89,7 @@ describe('GamePage', () => {
 
         fireEvent.click(screen.getByTestId('mock-register-form'));
 
-        expect(connectMock).toHaveBeenCalledExactlyOnceWith('room-id', 'player-name');
+        expect(mockConnect).toHaveBeenCalledExactlyOnceWith('room-id', 'player-name');
     });
 
     it('calls disconnect when GamePage unmounts', () => {
@@ -83,6 +97,6 @@ describe('GamePage', () => {
 
         unmount();
 
-        expect(disconnectMock).toHaveBeenCalledOnce();
+        expect(mockDisconnect).toHaveBeenCalledOnce();
     });
 });

@@ -1,11 +1,11 @@
 import {useEffect} from "react";
 import RegisterForm from "@client/src/pages/game/components/RegisterForm.tsx";
 import GameComponent from "@client/src/pages/game/components/GameComponent.tsx";
-import {useGameSocketActions, useGameSocketConnected} from "@client/src/stores/gameSocket.store.ts";
+import {useSocketActions, useSocketIsConnected} from "@client/src/stores/socket.store.ts";
 
 export default function GamePage() {
-    const isConnected = useGameSocketConnected();
-    const { connect, disconnect } = useGameSocketActions();
+    const isConnected = useSocketIsConnected();
+    const { connect, disconnect } = useSocketActions();
 
     function submit(roomID: string, playerName: string): void {
         connect(roomID, playerName);

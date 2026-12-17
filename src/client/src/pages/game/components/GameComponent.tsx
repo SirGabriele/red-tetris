@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useState} from "react";
 import {type ClientToServerEventsKeys, type ServerToClientEvents} from "@shared/socketEvents.ts";
 import TetrisBoard from "@client/src/pages/game/components/TetrisBoard.tsx";
-import {useGameSocketActions} from "@client/src/stores/gameSocket.store.ts";
+import {useSocketActions} from "@client/src/stores/socket.store.ts";
 
 const CODE_TO_CHANNEL: Record<string, ClientToServerEventsKeys> = {
     ArrowLeft: 'move-left',
@@ -12,7 +12,7 @@ const CODE_TO_CHANNEL: Record<string, ClientToServerEventsKeys> = {
 } as const;
 
 export default function GameComponent() {
-    const { emit, on } = useGameSocketActions();
+    const { emit, on } = useSocketActions();
     const [opponents, setOpponents] = useState<number[]>([]);
     const [canStartGame, setCanStartGame] = useState(false);
 

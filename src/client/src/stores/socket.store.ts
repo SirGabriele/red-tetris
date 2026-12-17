@@ -8,12 +8,10 @@ import {
     type ServerToClientEventsKeys
 } from "@shared/socketEvents";
 
-interface GameSocketState {
+interface SocketState {
     socket: RTSocket | null;
     isConnected: boolean;
-    roomID: string | null;
-    error: string | null;
-    actions: GameSocketActions;
+    actions: SocketActions;
 }
 
 // FIXME gemini a dit que dès que emit prendra un payload, le typage va casser. Proposition :
@@ -21,21 +19,24 @@ interface GameSocketState {
 //      channel: Event,
 //      ...args: Parameters<ClientToServerEvents[Event]>
 //  ) => void;
-interface GameSocketActions {
-    connect: (roomID: string, playerName: string) => void;
+interface SocketActions {
+    connect: (roomId: string, playerName: string) => void;
     disconnect: () => void;
     emit: (channel: ClientToServerEventsKeys) => void;
     on: <Event extends ServerToClientEventsKeys>(
         channel: Event,
         listener: ServerToClientEvents[Event]
     ) => () => void;
+    // TODO ajouter start et stop handlers
 }
 
-export const useGameSocket = create<GameSocketState>()((set, get) => ({
+const INITIAL_STATE: Omit<SocketState, 'actions'> = {
     socket: null,
     isConnected: false,
-    roomID: null,
-    error: null,
+}
+
+export const useGameSocket = create<SocketState>()((set, get) => ({
+    ...INITIAL_STATE,
     actions: {
         connect: (roomID: string, playerName: string) => {
             // Clean up any existing connection before opening a new one
@@ -54,24 +55,25 @@ export const useGameSocket = create<GameSocketState>()((set, get) => ({
             socket.on('connect', () => {
                 console.log('Connected to server');
 
-                set({ isConnected: true, error: null });
+                set({ isConnected: true });
 
-                socket.emit('join-room');
+                // socket.emit('join-room');
             });
 
             socket.on('disconnect', (reason: Socket.DisconnectReason) => {
-                console.log('Disconnected from server. Reason:', reason);
+                console.info('Disconnected from server. Reason:', reason);
 
-                set({ isConnected: false, socket: null, roomID: null });
+                set({ ...INITIAL_STATE });
             });
 
             socket.on('connect_error', (error: ExtendedError) => {
                 console.error('Failed to connect:', error.message);
 
-                set({ isConnected: false, socket: null, roomID: null, error: error.message });
+                set({ ...INITIAL_STATE });
             });
 
-            set({socket, roomID, error: null});
+            // TODO pourquoi avoir ce set ici et pas dans on connect?
+            set({ socket });
         },
         disconnect: () => {
             const socket = get().socket;
@@ -81,7 +83,8 @@ export const useGameSocket = create<GameSocketState>()((set, get) => ({
                 socket.disconnect();
             }
 
-            set({ socket: null, isConnected: false, roomID: null });
+            // TODO est-ce nécessaire? onDisconnect fait déjà ça normalement
+            // set({ socket: null, isConnected: false, roomID: null });
         },
         emit: (channel) => {
             const socket = get().socket;
@@ -104,5 +107,5 @@ export const useGameSocket = create<GameSocketState>()((set, get) => ({
     }
 }));
 
-export const useGameSocketConnected = () => useGameSocket((state) => state.isConnected);
-export const useGameSocketActions = () => useGameSocket((state) => state.actions);
+export const useSocketIsConnected = () => useGameSocket((state) => state.isConnected);
+export const useSocketActions = () => useGameSocket((state) => state.actions);
