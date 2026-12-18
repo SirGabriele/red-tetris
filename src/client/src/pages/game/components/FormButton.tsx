@@ -8,15 +8,12 @@ export default function FormButton() {
         <button
             type="submit"
             disabled={isLoading}
-            className="flex items-center justify-center gap-2
-                w-full
-                bg-(--accent)
-                mt-4 px-6 py-3
-                font-bold text-white
-                transition
-                hover:bg-(--accent-hover) hover:shadow-[0_0_25px_var(--accent-glow)]
-                cursor-pointer disabled:cursor-not-allowed
-                disabled:opacity-70"
+            className="cursor-pointer
+                rounded-md
+                bg-(--accent) hover:bg-(--accent-hover) hover:shadow-(--shadow-red)
+                px-6 py-2.5
+                text-base font-bold text-white
+                transition"
             data-testid="submit-button-form-field"
         >
             {isLoading && (<Spinner/>)}<span>{isLoading ? 'Loading...' : 'Play'}</span>
