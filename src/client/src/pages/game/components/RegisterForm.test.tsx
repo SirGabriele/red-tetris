@@ -2,12 +2,25 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {cleanup, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import RegisterForm from './RegisterForm';
+import {MemoryRouter} from "react-router-dom";
+
+const mockConnect = vi.fn();
+
+vi.mock('@client/src/stores/store.ts', () => ({
+    useStoreSocketActions: () => ({ connect: mockConnect }),
+    useStoreRoomId: () => '',
+    useStorePlayerName: () => '',
+    useStoreIsConnected: () => false,
+}));
 
 describe('RegisterForm', () => {
-    const mockOnSubmit = vi.fn().mockResolvedValue(undefined);
-
     beforeEach(() => {
-        render(<RegisterForm onSubmit={mockOnSubmit}/>);
+        mockConnect.mockClear();
+        render(
+            <MemoryRouter>
+                <RegisterForm/>
+            </MemoryRouter>
+        );
     });
 
     afterEach(() => {
@@ -23,7 +36,7 @@ describe('RegisterForm', () => {
         await user.type(screen.getByTestId('room-id-form-field'), roomId);
         await user.click(screen.getByTestId('submit-button-form-field'));
 
-        expect(mockOnSubmit).toHaveBeenCalledWith(roomId, playerName);
+        expect(mockConnect).toHaveBeenCalledWith(roomId, playerName);
     });
 
     it('should not call onSubmit when the form button is clicked with invalid values', async () => {
@@ -33,7 +46,7 @@ describe('RegisterForm', () => {
         await user.type(screen.getByTestId('room-id-form-field'), '123456');
         await user.click(screen.getByTestId('submit-button-form-field'));
 
-        expect(mockOnSubmit).not.toHaveBeenCalled();
+        expect(mockConnect).not.toHaveBeenCalled();
     });
 
     it('should display error when player name is invalid', async () => {

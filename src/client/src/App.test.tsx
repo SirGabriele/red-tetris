@@ -5,6 +5,15 @@ import App from '@client/src/App.tsx'
 import {SCOREBOARD_PAGE_SIZE} from '@shared/http/dto/scoreboard.dto.ts'
 import {ROUTES} from "@client/src/routes.ts";
 
+vi.mock('@client/src/pages/scoreboard/scoreboard.api.ts', () => ({
+    fetchScoreboard: vi.fn().mockResolvedValue({
+        scores: [],
+        currentPage: 1,
+        totalPages: 0,
+        pageSize: SCOREBOARD_PAGE_SIZE,
+    }),
+}));
+
 beforeEach(() => {
     cleanup()
     window.history.pushState({}, '', ROUTES.HOME)
@@ -18,42 +27,35 @@ describe('App', () => {
     it('should display home page on root route', () => {
         render(<App/>)
 
-        expect(within(screen.getByRole('main')).getByRole('heading', {name: 'RED-TETRIS'})).toBeInTheDocument()
+        expect(within(screen.getByRole('main')).getByRole('heading', { name: 'RED TETRIS' })).toBeInTheDocument()
     })
 
-    it('should display game page on /game', () => {
-        window.history.pushState({}, '', ROUTES.GAME)
+    it('should display form page on /game', () => {
+        window.history.pushState({}, '', ROUTES.FORM)
 
         render(<App/>)
 
-        expect(within(screen.getByRole('main')).getByRole('heading', {name: /^join\s+room$/i})).toBeInTheDocument()
+        expect(within(screen.getByRole('main')).getByRole('heading', { name: 'JOIN ROOM' })).toBeInTheDocument()
     })
 
-    it('should navigate to the game when Play now is clicked', () => {
+    it('should navigate to the form when "Play now" is clicked', () => {
         render(<App/>)
 
         const main = within(screen.getByRole('main'))
-        fireEvent.click(main.getByRole('button', {name: /^play\s+now$/i}))
+        fireEvent.click(main.getByRole('button', { name: 'Play now' }))
 
-        expect(window.location.pathname).toBe(ROUTES.GAME)
-        expect(main.getByRole('heading', {name: /^join\s+room$/i})).toBeInTheDocument()
+        expect(window.location.pathname).toBe(ROUTES.FORM)
+        expect(main.getByRole('heading', { name: 'JOIN ROOM' })).toBeInTheDocument()
     })
 
     it('should display the scoreboard on /scoreboard', async () => {
-        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({
-            scores: [],
-            currentPage: 1,
-            totalPages: 0,
-            pageSize: SCOREBOARD_PAGE_SIZE,
-        })))
         window.history.pushState({}, '', ROUTES.SCOREBOARD)
 
         await act(async () => {
             render(<App/>)
         })
 
-        expect(within(screen.getByRole('main')).getByRole('heading', {name: /^score\s*board$/i}))
-            .toBeInTheDocument()
+        expect(within(screen.getByRole('main')).getByRole('heading', { name: 'SCORE BOARD' })).toBeInTheDocument()
     })
 
     it('should redirect unknown route to home', async () => {
@@ -61,7 +63,7 @@ describe('App', () => {
 
         render(<App/>)
 
-        expect(await within(screen.getByRole('main')).findByRole('heading', {name: 'RED-TETRIS'})).toBeInTheDocument()
+        expect(await within(screen.getByRole('main')).findByRole('heading', { name: 'RED TETRIS' })).toBeInTheDocument()
         expect(window.location.pathname).toBe(ROUTES.HOME)
     })
 })

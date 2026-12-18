@@ -1,11 +1,13 @@
 export const ROUTES = {
     HOME: '/',
-    GAME: '/game',
+    FORM: '/form',
     SCOREBOARD: '/scoreboard'
 } as const;
 
 export const ROUTE_PATTERNS = {
-    GAME: '/game/:roomId?/:playerName?',
+    GAME_ROOM: '/:roomId?/:playerName?',
 } as const;
 
-export const getGameRoomRoute = (roomId: string, playerName: string) => `/game/${encodeURIComponent(roomId)}/${encodeURIComponent(playerName)}`
+export const getGameRoomRoute = (
+    roomId: string, playerName: string
+) => `/${encodeURIComponent(roomId)}/${encodeURIComponent(playerName)}`

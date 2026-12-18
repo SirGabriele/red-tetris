@@ -7,7 +7,7 @@ export default function NavBar() {
             <div className="px-8">
                 <nav className="flex">
                     <NavBarLink to={ROUTES.HOME} end>Home</NavBarLink>
-                    <NavBarLink to={ROUTES.GAME}>Play</NavBarLink>
+                    <NavBarLink to={ROUTES.FORM}>Play</NavBarLink>
                     <NavBarLink to={ROUTES.SCOREBOARD}>Scoreboard</NavBarLink>
                 </nav>
             </div>

@@ -3,6 +3,8 @@ import {type ClientToServerEventsKeys, type ServerToClientEvents} from "@shared/
 import TetrisBoard from "@client/src/pages/game/components/TetrisBoard.tsx";
 import {useSocketActions} from "@client/src/stores/socket.store.ts";
 import ButtonComponent from "@client/src/components/ButtonComponent.tsx";
+import {Navigate} from "react-router-dom";
+import {ROUTES} from "@client/src/routes.ts";
 
 const CODE_TO_CHANNEL: Record<string, ClientToServerEventsKeys> = {
     ArrowLeft: 'move-left',
@@ -16,6 +18,7 @@ export default function GameComponent() {
     const { emit, on } = useSocketActions();
     const [opponents, setOpponents] = useState<number[]>([]);
     const [canStartGame, setCanStartGame] = useState(false);
+    const isConnected = useStoreIsConnected();
 
     const boardSize = opponents.length <= 2 ? 'normal' : 'small';
 
@@ -45,16 +48,6 @@ export default function GameComponent() {
     }
 
     useEffect(() => {
-        const offTick = on('tick', tickHandler);
-        const offNewPlayerJoin = on('roster-update', newPlayerJoinHandler)
-
-        return () => {
-            offTick();
-            offNewPlayerJoin();
-        }
-    }, [on, tickHandler, newPlayerJoinHandler]);
-
-    useEffect(() => {
         function handleKeyDown(event: KeyboardEvent) {
             // If the pressed key is not used in the game, we do not do anything and let the event propagate so that
             // the browser can keep its default behaviour.
@@ -80,6 +73,13 @@ export default function GameComponent() {
             window.removeEventListener('keydown', handleKeyDown);
         }
     }, [emit]);
+
+    /**
+     * Redirects a non-connected user to the form component.
+     */
+    if (!isConnected) {
+        return <Navigate to={ROUTES.HOME} replace/>
+    }
 
     return (
         <main className='flex w-full'>
