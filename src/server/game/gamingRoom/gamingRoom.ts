@@ -83,7 +83,9 @@ export class GamingRoom implements IGamingRoom {
     }
 
     leaveLobby(id: string): void {
-        this.#players.delete(id);
+        if (!this.#players.delete(id)) {
+            return;
+        }
 
         this.#unregisterFromBuckets(id);
 

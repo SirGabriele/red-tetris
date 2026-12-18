@@ -15,10 +15,12 @@ const CODE_TO_CHANNEL: Record<string, ClientToServerEventsKeys> = {
 } as const;
 
 export default function GameComponent() {
-    const { emit, on } = useSocketActions();
-    const [opponents, setOpponents] = useState<number[]>([]);
-    const [canStartGame, setCanStartGame] = useState(false);
+    const { emit } = useStoreSocketActions();
     const isConnected = useStoreIsConnected();
+    const canStartGame = useStoreCanStartGame();
+    const roomState = useStoreRoomState();
+
+    const [opponents] = useState<number[]>([]);
 
     const boardSize = opponents.length <= 2 ? 'normal' : 'small';
 
@@ -40,11 +42,11 @@ export default function GameComponent() {
     }
 
     function startGame() {
-        console.log('startGame');
+        emit('start-game');
     }
 
-    function stopGame() {
-        console.log('stopGame');
+    function leaveLobby() {
+        emit('leave-lobby');
     }
 
     useEffect(() => {
@@ -86,8 +88,10 @@ export default function GameComponent() {
             <div className='flex flex-col gap-2 flex-2 justify-center items-center  '>
                 <TetrisBoard size='normal' name='You'/>
                 <div className='flex gap-2'>
-                    <ButtonComponent label='Start game' onClick={startGame} />
-                    <ButtonComponent label='Stop game' onClick={stopGame} />
+                    {
+                        !isGameInProgress && canStartGame && <ButtonComponent label='Start game' onClick={startGame}/>
+                    }
+                    <ButtonComponent label='Leave lobby' onClick={leaveLobby}/>
                 </div>
             </div>
 

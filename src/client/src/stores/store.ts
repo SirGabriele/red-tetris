@@ -2,7 +2,7 @@ import {create} from 'zustand';
 import type {Player, PlayingState} from "@shared/types/player.type.ts";
 import type {RTSocket} from "@client/src/types/socket.ts";
 import type {ClientToServerEventsKeys, ServerToClientEvents, ServerToClientEventsKeys} from "@shared/socketEvents.ts";
-import {type ExtendedError, io, Socket} from "socket.io-client";
+import {type ExtendedError, io} from "socket.io-client";
 import {BACK_URL} from "@shared/projectConfig.ts";
 import type {AuthParams} from "@shared/types/authParams.type.ts";
 
@@ -81,9 +81,7 @@ export const useStore = create<StoreState>()((set, get) => ({
                 // socket.emit('join-room');
             });
 
-            socket.on('disconnect', (reason: Socket.DisconnectReason) => {
-                console.info('Disconnected from server. Reason:', reason);
-
+            socket.on('disconnect', () => {
                 get().actions.reset();
             });
 
@@ -103,7 +101,7 @@ export const useStore = create<StoreState>()((set, get) => ({
                 get().actions.setPlayers(players);
             });
 
-            socket.on('tick', _ => {
+            socket.on('tick', () => {
                 console.log('tick');
             });
 
@@ -126,6 +124,7 @@ export const useStore = create<StoreState>()((set, get) => ({
                 return;
             }
 
+            console.log('emit on', channel);
             socket.emit(channel);
         },
         on: (channel: ServerToClientEventsKeys, listener: ServerToClientEvents[typeof channel]) => {

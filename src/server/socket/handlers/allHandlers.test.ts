@@ -18,6 +18,7 @@ type HandlerTestCase = {
     handler: (socket: RTSocket, room: GamingRoom) => void;
     roomMethod: keyof GamingRoom;
     expectedArgs: unknown[];
+    checkDisconnect?: boolean;
 };
 
 describe('socket handlers', () => {
@@ -59,6 +60,7 @@ describe('socket handlers', () => {
             handler: leaveLobbyHandler,
             roomMethod: 'leaveLobby',
             expectedArgs: [PLAYER_ID],
+            checkDisconnect: true,
         },
         {
             name: 'moveLeftHandler',
@@ -92,7 +94,7 @@ describe('socket handlers', () => {
 
     it.each(cases)(
         '$name should register a "$event" listener and call room.$roomMethod',
-        ({ event, handler, roomMethod, expectedArgs }) => {
+        ({ event, handler, roomMethod, expectedArgs, checkDisconnect }) => {
             handler(mockSocket, mockRoom);
 
             expect(mockSocket.on).toHaveBeenCalledExactlyOnceWith(event, expect.any(Function));
@@ -101,6 +103,12 @@ describe('socket handlers', () => {
             emitter.emit(event);
 
             expect(mockRoom[roomMethod]).toHaveBeenCalledExactlyOnceWith(...expectedArgs);
+
+            if (checkDisconnect) {
+                expect(mockSocket.disconnect).toHaveBeenCalledOnce();
+            } else {
+                expect(mockSocket.disconnect).not.toHaveBeenCalled();
+            }
         }
     );
 });
