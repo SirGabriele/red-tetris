@@ -84,7 +84,7 @@ describe('GamePage', () => {
         expect(screen.queryByTestId('mock-game-component')).not.toBeInTheDocument();
     });
 
-    it('calls connect with roomID and playerName when RegisterForm submits', () => {
+    it('calls connect with roomId and playerName when RegisterForm submits', () => {
         render(<GamePage/>);
 
         fireEvent.click(screen.getByTestId('mock-register-form'));
