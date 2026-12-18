@@ -1,8 +1,8 @@
-import {PlayerState} from "@shared/types/player.type.ts";
+import {PlayingState} from "@shared/types/player.type.ts";
 
 export interface IGamingRoom {
     host: string | null;
-    buckets: ReadonlyMap<PlayerState, ReadonlySet<string>>;
+    buckets: ReadonlyMap<PlayingState, ReadonlySet<string>>;
     empty: boolean;
     join: (id: string, playerName: string) => void;
     leave: (id: string) => void;

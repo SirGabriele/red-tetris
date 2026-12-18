@@ -2,7 +2,7 @@ import {IGamingRoom} from "@server/game/gamingRoom/gamingRoom.types.ts";
 import {TickPayload} from "@shared/socketEvents.ts";
 import {SocketBroadcaster} from "@server/game/gamingRoom/socketBroadcaster.ts";
 import {DEFAULT_TICK_RATE} from "@shared/projectConfig.ts";
-import {Player, PlayerState} from "@shared/types/player.type.ts";
+import {Player, PlayingState} from "@shared/types/player.type.ts";
 
 export class GamingRoom implements IGamingRoom {
     /**
@@ -18,7 +18,7 @@ export class GamingRoom implements IGamingRoom {
     /**
      * Map of waiting and playing players.
      */
-    readonly #buckets: Map<PlayerState, Set<string>>;
+    readonly #buckets: Map<PlayingState, Set<string>>;
 
     /**
      * This map is used to track all players in the room.
@@ -29,13 +29,13 @@ export class GamingRoom implements IGamingRoom {
 
     #tickInterval: NodeJS.Timeout | null;
 
-    #gameState: PlayerState;
+    #gameState: PlayingState;
 
     constructor(host: string, roomId: string, playerName: string, broadcaster: SocketBroadcaster) {
         this.#roomId = roomId;
         this.#players = new Map();
         this.#broadcaster = broadcaster;
-        this.#buckets = new Map<PlayerState, Set<string>>([
+        this.#buckets = new Map<PlayingState, Set<string>>([
             ['waiting', new Set()],
             ['playing', new Set()]
         ]);
@@ -67,7 +67,7 @@ export class GamingRoom implements IGamingRoom {
             return;
         }
 
-        const waitingState: PlayerState = 'waiting';
+        const waitingState: PlayingState = 'waiting';
 
         this.#setState(id, waitingState);
 
@@ -173,7 +173,7 @@ export class GamingRoom implements IGamingRoom {
      * @param id    The player's id
      * @param state The new player's state
      */
-    #setState(id: string, state: PlayerState): void {
+    #setState(id: string, state: PlayingState): void {
         this.#unregisterFromBuckets(id);
 
         this.#buckets.get(state)?.add(id);
