@@ -9,7 +9,7 @@ export default function RoomIdFormField({ setRoomId, validateForm }: RoomIdFormF
     return (
         <div>
             <label htmlFor="roomId" className="mb-2 block text-sm text-(--text)">
-                Room&nbsp;ID
+                Room ID
             </label>
 
             <input

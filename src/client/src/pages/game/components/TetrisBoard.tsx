@@ -18,7 +18,7 @@ export default function TetrisBoard({ size = 'normal', name }: TetrisBoardProps)
             ${BOARD_SIZES[size]}`}
         >
             <h3 className='absolute top-2 left-0 w-full text-center opacity-50'>{name}</h3>
-            <span className="font-mono text-(--text-muted)">Tetris&nbsp;preview</span>
+            <span className="font-mono text-(--text-muted)">Tetris preview</span>
         </div>
     )
 }

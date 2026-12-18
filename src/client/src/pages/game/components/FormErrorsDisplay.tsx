@@ -13,7 +13,7 @@ export default function FormErrorsDisplay({ errors }: FormErrorsDisplayProps) {
                         <div className="mb-2 flex items-center gap-2">
                             <span className="h-2 w-2 bg-(--accent) shadow-[0_0_8px_rgba(255,45,45,0.7)]"/>
                             <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-(--accent-hover)">
-                                Validation&nbsp;errors
+                                Validation errors
                             </p>
                         </div>
 

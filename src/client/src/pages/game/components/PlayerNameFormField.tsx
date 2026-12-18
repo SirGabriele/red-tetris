@@ -9,7 +9,7 @@ export default function PlayerNameFormField({ setPlayerName, validateForm }: Pla
     return (
         <div>
             <label htmlFor="name" className="mb-2 block text-sm text-(--text)">
-                Your&nbsp;name
+                Your name
             </label>
 
             <input

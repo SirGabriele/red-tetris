@@ -12,7 +12,7 @@ export default function Headline({ headlineAccented, headline, eyebrow }: Headli
             </p>
 
             <h1>
-                <span className="text-(--accent)">{headlineAccented}&nbsp;</span>{headline}
+                <span className="text-(--accent)">{headlineAccented}</span> {headline}
             </h1>
         </div>
     )
