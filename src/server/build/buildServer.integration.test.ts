@@ -136,7 +136,7 @@ describe('buildServer', () => {
         clientSocket.disconnect();
         await vi.waitFor(() => {
             expect(logInfo).toHaveBeenCalledWith(
-                expect.stringContaining(`Player (Jane - ${serverSocket.id}) disconnected.`)
+                expect.stringContaining(`(${playerName} - ${serverSocket.id}) disconnected.`)
             );
         });
     });
