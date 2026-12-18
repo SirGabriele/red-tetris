@@ -82,7 +82,7 @@ export class GamingRoom implements IGamingRoom {
         // TODO gérer les % 2 pour laisser l'host savoir qu'il peut lancer une partie
     }
 
-    leave(id: string): void {
+    leaveLobby(id: string): void {
         this.#players.delete(id);
 
         this.#unregisterFromBuckets(id);
@@ -90,7 +90,7 @@ export class GamingRoom implements IGamingRoom {
         this.#broadcastRosterUpdate();
     }
 
-    start(): void {
+    startGame(): void {
         if (this.#tickInterval) {
             return;
         }

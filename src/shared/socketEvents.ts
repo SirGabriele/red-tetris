@@ -7,6 +7,8 @@ export interface ClientToServerEvents {
     'move-left': () => void;
     'move-right': () => void;
     'rotate': () => void;
+    'start-game': () => void;
+    'leave-lobby': () => void;
 }
 
 export type ClientToServerEventsKeys = keyof ClientToServerEvents;
@@ -15,7 +17,7 @@ export type TickPayload = Readonly<{
     players: ReadonlyArray<Player>;
 }>;
 
-type RosterUpdatePayload = Readonly<{
+export type RosterUpdatePayload = Readonly<{
     canStartGame: boolean;
     players: ReadonlyArray<Player>;
 }>;

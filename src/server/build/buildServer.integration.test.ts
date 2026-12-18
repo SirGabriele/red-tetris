@@ -106,7 +106,9 @@ describe('buildServer', () => {
     });
 
     it('should register all handlers when a client connects', async () => {
-        clientSocket = await createSocket('1', 'Jane');
+        const [roomId, playerName] = ['1', 'Jane'];
+
+        clientSocket = await createSocket(roomId, playerName);
 
         await new Promise<void>((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error('Connection timeout')), 2000);

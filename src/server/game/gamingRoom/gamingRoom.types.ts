@@ -5,8 +5,8 @@ export interface IGamingRoom {
     buckets: ReadonlyMap<PlayingState, ReadonlySet<string>>;
     empty: boolean;
     join: (id: string, playerName: string) => void;
-    leave: (id: string) => void;
-    start: () => void;
+    leaveLobby: (id: string) => void;
+    startGame: () => void;
     stop: () => void;
     moveLeft: (id: string) => void;
     moveRight: (id: string) => void;
